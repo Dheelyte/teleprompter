@@ -7,6 +7,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DbProvider, type Db } from '@/db';
 import { createRecordingsRepository, sweepAtLaunch } from '@/features/recording';
 import { createScriptsRepository } from '@/features/scripts';
+import { createSettingsRepository } from '@/features/settings';
+import { analytics } from '@/lib/analytics';
 import { initCrashReporting } from '@/lib/crashReporting';
 import { initFlagsAtLaunch } from '@/lib/flagsCache';
 import { i18next, initI18n } from '@/lib/i18n';
@@ -19,6 +21,8 @@ void initFlagsAtLaunch();
 
 async function onDbReady(db: Db) {
   await createScriptsRepository(db).purgeExpired();
+  const prefs = await createSettingsRepository(db).getAppPrefs();
+  analytics.setEnabled(!prefs.analyticsOptOut);
   // Not awaited: checking files can take a moment and must not delay the library.
   void sweepAtLaunch(createRecordingsRepository(db));
 }

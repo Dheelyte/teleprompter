@@ -1,0 +1,230 @@
+[
+  {
+    "name": "@sentry/react-native",
+    "version": "8.28.1",
+    "license": "MIT",
+    "url": "https://github.com/getsentry/sentry-react-native"
+  },
+  {
+    "name": "expo",
+    "version": "58.1.4",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo/tree/main/packages/expo"
+  },
+  {
+    "name": "expo-asset",
+    "version": "58.0.21",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/asset/"
+  },
+  {
+    "name": "expo-battery",
+    "version": "58.0.4",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/battery/"
+  },
+  {
+    "name": "expo-build-properties",
+    "version": "58.0.12",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/build-properties"
+  },
+  {
+    "name": "expo-clipboard",
+    "version": "58.0.4",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/clipboard"
+  },
+  {
+    "name": "expo-constants",
+    "version": "58.0.16",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/constants/"
+  },
+  {
+    "name": "expo-crypto",
+    "version": "58.0.9",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/crypto/"
+  },
+  {
+    "name": "expo-dev-client",
+    "version": "58.0.23",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/dev-client/"
+  },
+  {
+    "name": "expo-device",
+    "version": "58.0.5",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/device/"
+  },
+  {
+    "name": "expo-document-picker",
+    "version": "58.0.5",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/document-picker/"
+  },
+  {
+    "name": "expo-file-system",
+    "version": "58.0.18",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/filesystem/"
+  },
+  {
+    "name": "expo-haptics",
+    "version": "58.0.8",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/haptics/"
+  },
+  {
+    "name": "expo-keep-awake",
+    "version": "58.0.4",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/keep-awake/"
+  },
+  {
+    "name": "expo-linear-gradient",
+    "version": "58.0.4",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/linear-gradient/"
+  },
+  {
+    "name": "expo-linking",
+    "version": "58.0.17",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/linking"
+  },
+  {
+    "name": "expo-localization",
+    "version": "58.0.5",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/localization/"
+  },
+  {
+    "name": "expo-media-library",
+    "version": "58.0.15",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/media-library/"
+  },
+  {
+    "name": "expo-router",
+    "version": "58.1.1",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/routing/introduction/"
+  },
+  {
+    "name": "expo-screen-orientation",
+    "version": "58.0.4",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/screen-orientation/"
+  },
+  {
+    "name": "expo-sharing",
+    "version": "58.0.24",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/sharing/"
+  },
+  {
+    "name": "expo-speech-recognition",
+    "version": "58.2.0",
+    "license": "MIT",
+    "url": "https://github.com/jamsch/expo-speech-recognition#readme"
+  },
+  {
+    "name": "expo-sqlite",
+    "version": "58.0.19",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/sqlite/"
+  },
+  {
+    "name": "expo-status-bar",
+    "version": "58.0.6",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/status-bar/"
+  },
+  {
+    "name": "expo-video",
+    "version": "58.0.14",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/video/"
+  },
+  {
+    "name": "i18next",
+    "version": "27.2.16",
+    "license": "MIT",
+    "url": "https://www.i18next.com"
+  },
+  {
+    "name": "react",
+    "version": "19.3.0",
+    "license": "MIT",
+    "url": "https://react.dev/"
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.0",
+    "license": "MIT",
+    "url": "https://react.dev/"
+  },
+  {
+    "name": "react-i18next",
+    "version": "18.0.4",
+    "license": "MIT",
+    "url": "https://www.i18next.com/react"
+  },
+  {
+    "name": "react-native",
+    "version": "0.88.2",
+    "license": "MIT",
+    "url": "https://reactnative.dev/"
+  },
+  {
+    "name": "react-native-gesture-handler",
+    "version": "3.3.0",
+    "license": "MIT",
+    "url": "https://docs.swmansion.com/react-native-gesture-handler/"
+  },
+  {
+    "name": "react-native-nitro-image",
+    "version": "0.15.2",
+    "license": "MIT",
+    "url": "https://github.com/mrousavy/react-native-nitro-image#readme"
+  },
+  {
+    "name": "react-native-nitro-modules",
+    "version": "0.37.2",
+    "license": "MIT",
+    "url": "https://nitro.margelo.com"
+  },
+  {
+    "name": "react-native-reanimated",
+    "version": "4.7.1",
+    "license": "MIT",
+    "url": "https://docs.swmansion.com/react-native-reanimated"
+  },
+  {
+    "name": "react-native-safe-area-context",
+    "version": "5.11.1",
+    "license": "MIT",
+    "url": "https://github.com/AppAndFlow/react-native-safe-area-context#readme"
+  },
+  {
+    "name": "react-native-screens",
+    "version": "4.31.0",
+    "license": "MIT",
+    "url": "https://github.com/software-mansion/react-native-screens#readme"
+  },
+  {
+    "name": "react-native-vision-camera",
+    "version": "5.2.5",
+    "license": "MIT",
+    "url": "https://visioncamera.margelo.com"
+  },
+  {
+    "name": "react-native-worklets",
+    "version": "0.13.3",
+    "license": "MIT",
+    "url": "https://docs.swmansion.com/react-native-worklets"
+  }
+]

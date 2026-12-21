@@ -182,6 +182,7 @@ export function useRecorder(opts: Options) {
       },
       {
         onStarted: () => {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
           const at = Date.now();
           if (take.current) take.current.startedAt = at;
           dispatch({ type: 'RECORDING_STARTED', at });
@@ -256,7 +257,11 @@ export function useRecorder(opts: Options) {
     [],
   );
 
-  const stop = useCallback((reason: StopReason = 'user') => dispatch({ type: 'STOP', reason }), []);
+  const stop = useCallback((reason: StopReason = 'user') => {
+    if (reason === 'user')
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+    dispatch({ type: 'STOP', reason });
+  }, []);
 
   /** Called when the script reaches its end while recording. */
   const scheduleAutoStop = useCallback(() => {

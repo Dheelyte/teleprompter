@@ -4,6 +4,9 @@ name: Delete a script, then undo
 - launchApp:
     clearState: true
 - tapOn:
+    id: onboarding-skip
+    optional: true
+- tapOn:
     id: add-sample
 - back
 - assertVisible: 'Sample: Welcome'

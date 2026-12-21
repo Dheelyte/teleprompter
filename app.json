@@ -83,7 +83,8 @@
       "eas": {
         "projectId": ""
       },
-      "feedbackEmail": ""
+      "feedbackEmail": "",
+      "privacyPolicyUrl": ""
     },
     "web": {
       "favicon": "./assets/favicon.png"

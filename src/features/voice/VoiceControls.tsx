@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -71,7 +72,10 @@ export function ScrollModeToggle({
             accessibilityState={{ selected, disabled: !!disabled }}
             accessibilityLabel={m.label}
             disabled={disabled}
-            onPress={() => onChange(m.mode)}
+            onPress={() => {
+              void Haptics.selectionAsync().catch(() => undefined);
+              onChange(m.mode);
+            }}
             style={[styles.seg, selected ? styles.segOn : null, disabled ? styles.dim : null]}
             testID={`mode-${m.mode}`}
           >
@@ -91,7 +95,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: 'rgba(0,0,0,0.6)',
   },
-  badgeWarn: { backgroundColor: 'rgba(183,110,0,0.9)' },
+  // #965A00: white text passes WCAG AA (5.6:1); the earlier amber was 4.0:1.
+  badgeWarn: { backgroundColor: 'rgba(150,90,0,0.95)' },
   badgeText: { color: '#FFFFFF', fontWeight: '600' },
   row: {
     flexDirection: 'row',

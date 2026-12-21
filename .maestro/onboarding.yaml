@@ -1,0 +1,20 @@
+appId: com.placeholder.teleprompter
+name: Onboarding - three screens, then the sample script
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Step 1 of 3'
+- tapOn:
+    id: onboarding-next
+- assertVisible: 'Two tips for recording'
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-sample
+- assertVisible:
+    id: body-input
+- back
+# Not shown again.
+- stopApp
+- launchApp
+- assertNotVisible: 'Step 1 of 3'

@@ -4,6 +4,9 @@ name: Create, type, kill the app, reopen, text intact
 - launchApp:
     clearState: true
 - tapOn:
+    id: onboarding-skip
+    optional: true
+- tapOn:
     id: new-script
 - tapOn:
     id: title-input
