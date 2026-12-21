@@ -54,6 +54,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | W29 | **Measure the budgets**: cold start on the low-end Android, download sizes, memory over 20 record/review cycles | Stage 7 | `docs/release/budgets.md`; record sizes with `scripts/size-report.js`. |
 | W30 | **Review and submit the store forms**: App Store privacy labels, Play Data Safety, age ratings; **review and host the privacy policy** (then fill W26). Open question: whether the EAS Update client ID must be declared | Stage 7 | `docs/release/store-privacy.md`, `privacy-policy-draft.md`, `age-rating-and-screenshots.md`. |
 | W31 | **Decision: business model and paid features** (before Stage 7) | Stage 7 | Default: everything free. |
+| W32 | **Re-test recording scroll and the alert card** on a new Android preview build (`npx eas-cli build --profile preview --platform android`), and tell me which card wouldn't go away and what it said | 2026-12-21 | Fixes on `main`. |
 | W21 | **Camera library final pick** from the Stage 0 spikes (W6) | Stage 4 | expo-camera was removed in Stage 4 as the plan requires before the first beta (VisionCamera, ADR 0001). To run the Stage 0 spikes with both libraries, build the `spikes-both-cameras` git tag. If the spikes favour expo-camera, I'll swap the adapter back. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. 8 flows: onboarding, scripts (kill mid-edit, delete+undo, delete+restore), prompter (play/pause/speed, modes), recording (record-take, save+delete). Install a preview or dev build, then `maestro test .maestro`. Recording flows need a camera (the emulator’s virtual camera works). |
 
@@ -418,3 +419,14 @@ The plan says to remove the unused camera library before the first beta "using w
 
 ### 6. Questions for Delight
 - W28–W31, plus the earlier open items.
+
+## Device results from Delight, 2026-12-21 (Android preview build): fixed
+
+| Report | Cause | Fix |
+|---|---|---|
+| Script doesn't scroll while recording; it keeps jumping back to the top ("glitching") | The recorder re-renders every 500 ms for its timer. `usePrompterEngine` returned a new object each render, which re-ran PrompterView's re-anchor effect: every 500 ms the text snapped back to the start of the line on the reading line, so at reading speed it never got past the first line. Prompt-only mode doesn't re-render periodically, so it was fine there. | Engine object is memoised; PrompterView re-anchors only when the layout string actually changes; `onIndex` is read through a ref; the timer is its own component, so the recorder no longer re-renders twice a second. |
+| An alert card can't be removed and doesn't go away | The snackbar restarted its 6 s timer whenever `onDismiss` changed identity; the recorder passed an inline one and re-rendered every 500 ms, so it never expired. The red storage/battery warning card had no close button at all. | The snackbar timer no longer depends on `onDismiss`; every snackbar and the recorder warning card now have a close (✕) button (48 dp). |
+
+Regression tests: `engineIdentity.test.tsx` and `Snackbar.test.tsx`, both confirmed to fail on the old code. Needs a new preview build to re-check on the phone (W32).
+
+**Open question:** which card was it? If it was the red card saying storage or battery is low when the phone has plenty of space or charge, that's a separate bug in the reading on Android, and I need the card's exact wording.

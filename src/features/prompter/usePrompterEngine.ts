@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
@@ -161,15 +161,20 @@ export function usePrompterEngine(
     [state],
   );
 
-  return {
-    state,
-    pinchScale,
-    play: () => setPlaying(true),
-    pause: () => setPlaying(false),
-    toggle,
-    setOffset,
-    setFollowing,
-    followTo,
-    configure,
-  };
+  // Stable identity: consumers use the engine in effect dependencies, and a new
+  // object per render made the prompter re-anchor (snap back) on every re-render.
+  return useMemo(
+    () => ({
+      state,
+      pinchScale,
+      play: () => setPlaying(true),
+      pause: () => setPlaying(false),
+      toggle,
+      setOffset,
+      setFollowing,
+      followTo,
+      configure,
+    }),
+    [state, pinchScale, setPlaying, toggle, setOffset, setFollowing, followTo, configure],
+  );
 }
