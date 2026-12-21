@@ -3,3 +3,4 @@ flows:
   - '*.yaml'
 excludeTags:
   - config
+  - screenshots

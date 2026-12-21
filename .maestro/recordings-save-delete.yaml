@@ -10,8 +10,7 @@ appId: com.primerly.teleprompter
 - tapOn:
     id: onboarding-skip
     optional: true
-- tapOn:
-    id: 'new-script'
+- runFlow: common/new-blank-script.yaml
 - inputText: 'A short take for the gallery test.'
 - tapOn:
     id: 'record'
@@ -28,7 +27,7 @@ appId: com.primerly.teleprompter
 - tapOn:
     id: 'record-button'
 - extendedWaitUntil:
-    visible: '● 0:0[2-9]'
+    visible: 'Recording, .*0:0[2-9]'
     timeout: 15000
 - tapOn:
     id: 'record-button'
@@ -55,15 +54,15 @@ appId: com.primerly.teleprompter
     id: 'review-done'
 - back
 - tapOn:
-    id: 'open-recordings'
+    id: 'tab-recordings'
 - assertVisible:
     id: 'recordings-total'
 - tapOn:
     id: 'select-recordings'
 - tapOn:
-    text: 'Untitled.*|.*A short take.*'
-    optional: true
+    id: 'recording-.*'
 - tapOn:
     id: 'bulk-delete'
 - tapOn: 'Delete'
-- assertVisible: 'No recordings yet.*'
+- assertVisible:
+    id: 'recordings-empty'

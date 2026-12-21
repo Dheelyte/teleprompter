@@ -9,15 +9,18 @@ describe('analytics', () => {
     expect(durationBucket(2_000_000)).toBe('>15m');
   });
 
-  it('forwards events to the adapter only while enabled', () => {
+  it('is off until enabled, and forwards events only while enabled', () => {
     const track = jest.fn();
     const adapter: AnalyticsAdapter = { track, setEnabled: jest.fn() };
     analytics.setAdapter(adapter);
+    expect(adapter.setEnabled).toHaveBeenLastCalledWith(false);
+    analytics.track({ name: 'script_created' });
+    expect(track).not.toHaveBeenCalled();
+    analytics.setEnabled(true);
     analytics.track({ name: 'script_created' });
     analytics.setEnabled(false);
     analytics.track({ name: 'shared' });
     expect(track).toHaveBeenCalledTimes(1);
     expect(adapter.setEnabled).toHaveBeenLastCalledWith(false);
-    analytics.setEnabled(true);
   });
 });

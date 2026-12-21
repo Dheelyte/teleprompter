@@ -141,15 +141,22 @@ describe('overrides and resolution', () => {
 });
 
 describe('clampAppPrefs', () => {
-  it('defaults to not onboarded and analytics allowed, ignoring junk', () => {
-    expect(clampAppPrefs(undefined)).toEqual({ onboarded: false, analyticsOptOut: false });
-    expect(clampAppPrefs({ onboarded: 'yes', analyticsOptOut: 1 })).toEqual({
+  it('defaults to not onboarded and analytics off, ignoring junk', () => {
+    expect(clampAppPrefs(undefined)).toEqual({ onboarded: false, analyticsOptIn: false });
+    expect(clampAppPrefs({ onboarded: 'yes', analyticsOptIn: 1 })).toEqual({
       onboarded: false,
-      analyticsOptOut: false,
+      analyticsOptIn: false,
     });
-    expect(clampAppPrefs({ onboarded: true, analyticsOptOut: true })).toEqual({
+    expect(clampAppPrefs({ onboarded: true, analyticsOptIn: true })).toEqual({
       onboarded: true,
-      analyticsOptOut: true,
+      analyticsOptIn: true,
+    });
+  });
+
+  it('ignores the old opt-out field: analytics stays off until the user opts in', () => {
+    expect(clampAppPrefs({ onboarded: true, analyticsOptOut: false })).toEqual({
+      onboarded: true,
+      analyticsOptIn: false,
     });
   });
 });

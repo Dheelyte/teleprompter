@@ -1,13 +1,7 @@
 appId: com.primerly.teleprompter
 name: Delete a script, then undo
 ---
-- launchApp:
-    clearState: true
-- tapOn:
-    id: onboarding-skip
-    optional: true
-- tapOn:
-    id: add-sample
+- runFlow: common/sample-script.yaml
 - back
 - assertVisible: 'Sample: Welcome'
 - swipe:

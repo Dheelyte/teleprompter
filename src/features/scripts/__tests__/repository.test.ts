@@ -16,6 +16,30 @@ async function setup() {
 }
 
 describe('scripts repository', () => {
+  it('discards a script with no title and no text, and nothing else', async () => {
+    const { db, repo } = await setup();
+    const blank = await repo.create({ title: '' });
+    const spaces = await repo.create({ title: '  ', body: '\n ' });
+    const titled = await repo.create({ title: 'Notes' });
+    const withText = await repo.create({ title: '', body: 'Hello' });
+    const recorded = await repo.create({ title: '' });
+    await db.run(
+      `INSERT INTO recordings (id, script_id, file_uri, created_at) VALUES ('r1', ?, 'file:///r1.mp4', 1)`,
+      [recorded.id],
+    );
+    expect(await repo.discardIfEmpty(blank.id)).toBe(true);
+    expect(await repo.discardIfEmpty(spaces.id)).toBe(true);
+    expect(await repo.discardIfEmpty(titled.id)).toBe(false);
+    expect(await repo.discardIfEmpty(withText.id)).toBe(false);
+    expect(await repo.discardIfEmpty(recorded.id)).toBe(false);
+    expect(await repo.get(blank.id)).toBeNull();
+    // Gone for good: not in Recently deleted.
+    expect(await repo.listDeleted()).toEqual([]);
+    expect((await repo.list()).map((s) => s.id).sort()).toEqual(
+      [titled.id, withText.id, recorded.id].sort(),
+    );
+  });
+
   it('creates and reads a script with derived fields', async () => {
     const { repo } = await setup();
     const s = await repo.create({ title: 'Hello', body: 'one two three' });

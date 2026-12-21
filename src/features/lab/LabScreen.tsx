@@ -3,11 +3,12 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppState, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCameraPermission, useMicrophonePermission } from 'react-native-vision-camera';
 
-import { FrameCounterOverlay, useFrameStats } from '@/features/prompter';
+import { FrameCounterOverlay, setFadeMode, useFadeMode, useFrameStats } from '@/features/prompter';
 import {
   getCameraAdapter,
   type CameraConfig,
@@ -64,13 +65,13 @@ function Segmented<T extends string | number | boolean>({
               style={[
                 styles.segment,
                 {
-                  borderColor: colors.border,
-                  backgroundColor: selected ? colors.primary : colors.surface,
+                  borderColor: colors.hairline,
+                  backgroundColor: selected ? colors.text : colors.surface,
                   opacity: disabled ? 0.5 : 1,
                 },
               ]}
             >
-              <Text style={{ color: selected ? colors.onPrimary : colors.text }}>{o.label}</Text>
+              <Text style={{ color: selected ? colors.bg : colors.text }}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -81,6 +82,8 @@ function Segmented<T extends string | number | boolean>({
 
 export function LabScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const fadeMode = useFadeMode();
   const { colors } = useTheme();
   const cameraPerm = useCameraPermission();
   const micPerm = useMicrophonePermission();
@@ -228,10 +231,7 @@ export function LabScreen() {
     setConfig((c) => ({ ...c, [k]: v }));
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.container}
-    >
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.container}>
       <Text style={{ color: colors.textMuted }}>{t('lab.intro')}</Text>
 
       <Text style={[styles.h2, { color: colors.text }]}>{t('lab.cameraCompare')}</Text>
@@ -274,7 +274,7 @@ export function LabScreen() {
       <View style={styles.buttons}>
         <Button
           label={recording ? t('lab.stopRecording') : t('lab.startRecording')}
-          variant={recording ? 'danger' : 'primary'}
+          variant={recording ? 'destructive' : 'primary'}
           disabled={!hasPerms}
           onPress={recording ? stop : start}
         />
@@ -418,6 +418,24 @@ export function LabScreen() {
       <Text style={{ color: colors.text }}>
         {t('lab.activeMic')}: {t('lab.activeMicUnknown')}
       </Text>
+
+      <Text style={[styles.h2, { color: colors.text }]}>{t('lab.design')}</Text>
+      <Text style={{ color: colors.textMuted }}>{t('lab.fadeNote')}</Text>
+      <Segmented
+        title={t('lab.fadeMode')}
+        value={fadeMode}
+        onChange={setFadeMode}
+        options={[
+          { label: t('lab.fadeMask'), value: 'mask' },
+          { label: t('lab.fadeBand'), value: 'band' },
+        ]}
+      />
+      <Button
+        label={t('lab.openGallery')}
+        variant="secondary"
+        onPress={() => router.push('/lab-gallery')}
+        testID="open-gallery"
+      />
 
       <Text style={[styles.h2, { color: colors.text }]}>Flags</Text>
       <FlagsSection />

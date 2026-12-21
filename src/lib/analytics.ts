@@ -39,7 +39,8 @@ const noopAdapter: AnalyticsAdapter = {
 };
 
 let adapter: AnalyticsAdapter = noopAdapter;
-let enabled = true;
+// Off until the stored opt-in is read at launch (PLAN §7: no tracking without consent).
+let enabled = false;
 
 export const analytics = {
   setAdapter(next: AnalyticsAdapter): void {

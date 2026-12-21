@@ -1,0 +1,13 @@
+# Fresh install → onboarding → "Try the sample script" → back to the Scripts tab.
+appId: com.primerly.teleprompter
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-sample
+- assertVisible:
+    id: body-input

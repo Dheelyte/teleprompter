@@ -3,10 +3,12 @@ name: Onboarding - three screens, then the sample script
 ---
 - launchApp:
     clearState: true
-- assertVisible: 'Step 1 of 3'
+- assertVisible:
+    id: onboarding-next
 - tapOn:
     id: onboarding-next
-- assertVisible: 'Two tips for recording'
+- assertVisible:
+    id: onboarding-back
 - tapOn:
     id: onboarding-next
 - tapOn:
@@ -17,4 +19,7 @@ name: Onboarding - three screens, then the sample script
 # Not shown again.
 - stopApp
 - launchApp
-- assertNotVisible: 'Step 1 of 3'
+- assertNotVisible:
+    id: onboarding-next
+- assertVisible:
+    id: tab-scripts

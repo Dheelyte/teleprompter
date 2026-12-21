@@ -9,6 +9,8 @@ name: Create, type, kill the app, reopen, text intact
 - tapOn:
     id: new-script
 - tapOn:
+    id: new-blank
+- tapOn:
     id: title-input
 - eraseText
 - inputText: 'Kill test'
@@ -19,7 +21,9 @@ name: Create, type, kill the app, reopen, text intact
 - waitForAnimationToEnd:
     timeout: 2000
 - extendedWaitUntil:
-    visible: 'Saved'
+    visible:
+      id: save-status
+      text: 'Saved'
     timeout: 3000
 - killApp
 - launchApp:

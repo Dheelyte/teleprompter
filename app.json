@@ -74,7 +74,61 @@
         }
       ],
       "expo-asset",
-      "./plugins/withBackupRules"
+      "./plugins/withBackupRules",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Atkinson Hyperlegible Next",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/AtkinsonHyperlegibleNext-Medium.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf",
+                    "weight": 600
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Barlow Condensed",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/BarlowCondensed-SemiBold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/BarlowCondensed-Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "./assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf",
+              "./assets/fonts/AtkinsonHyperlegibleNext-Medium.ttf",
+              "./assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf",
+              "./assets/fonts/BarlowCondensed-SemiBold.ttf",
+              "./assets/fonts/BarlowCondensed-Bold.ttf"
+            ]
+          }
+        }
+      ],
+      [
+        "./plugins/withSplashBackground",
+        {
+          "color": "#141933"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
@@ -97,6 +151,7 @@
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
     },
-    "owner": "dheelyte"
+    "owner": "dheelyte",
+    "backgroundColor": "#141933"
   }
 }

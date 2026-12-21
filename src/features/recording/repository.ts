@@ -94,6 +94,13 @@ export function createRecordingsRepository(db: Db) {
       await db.run('DELETE FROM recordings WHERE id = ?', [id]);
     },
     /** Bytes used by the app's own copies. */
+    /** Number of recordings per script (for the script cards). */
+    async countsByScript(): Promise<Map<string, number>> {
+      const rows = await db.all<{ script_id: string; n: number }>(
+        'SELECT script_id, COUNT(*) AS n FROM recordings WHERE script_id IS NOT NULL GROUP BY script_id',
+      );
+      return new Map(rows.map((r) => [r.script_id, r.n]));
+    },
     async totalBytes(): Promise<number> {
       const r = await db.first<{ n: number | null }>(
         'SELECT SUM(size_bytes) AS n FROM recordings WHERE file_uri IS NOT NULL',

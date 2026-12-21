@@ -1,74 +1,172 @@
-/** Neutral design system until the brand arrives (Stage 6). Contrast pairs meet WCAG AA. */
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 6, md: 10, lg: 16, pill: 999 } as const;
-/** Minimum touch target: 44 pt (iOS) / 48 dp (Android). We use 48 on both. */
-export const MIN_TOUCH = 48;
-export const fontSize = { sm: 13, md: 16, lg: 20, xl: 28 } as const;
+/**
+ * Design tokens (ADR 0006, visual design). Screens use the semantic colours in
+ * `ThemeColors`, never raw hex values. Every text/background pair is checked for
+ * WCAG AA in `__tests__/contrast.test.ts`.
+ */
 
-const palette = {
-  white: '#FFFFFF',
-  black: '#000000',
-  gray50: '#F6F7F9',
-  gray100: '#ECEEF2',
-  gray300: '#C5CAD3',
-  gray600: '#5A6270',
-  gray800: '#2A2F38',
-  gray900: '#16191F',
-  blue600: '#1F5FD1',
-  blue300: '#8AB4FF',
-  red600: '#C62828',
-  red300: '#FF8A80',
-  green600: '#2E7D32',
-  green300: '#81C784',
-};
+/** Named palette. Only this file and the contrast test refer to it. */
+export const palette = {
+  studioIndigo: '#141933',
+  raisedIndigo: '#1E2546',
+  liftedIndigo: '#2A3260',
+  scriptWhite: '#F4EFE6',
+  lavenderGrey: '#A9AECB',
+  tungsten: '#F5A83A',
+  onAirRed: '#FF4F45',
+  glassBlack: '#000000',
+  // Light theme only
+  coolPaper: '#EEF1F8',
+  paperWhite: '#FFFFFF',
+  mist: '#E3E7F2',
+  slate: '#565D80',
+  deepTungsten: '#8A5300',
+  deepRed: '#C4261C',
+} as const;
 
 export type ThemeColors = {
-  background: string;
+  bg: string;
   surface: string;
+  surfaceHigh: string;
   text: string;
   textMuted: string;
-  border: string;
-  primary: string;
-  onPrimary: string;
-  danger: string;
-  success: string;
-  prompterBackground: string;
-  prompterText: string;
-  inverseSurface: string;
-  onInverseSurface: string;
-  inversePrimary: string;
-};
-
-export const lightColors: ThemeColors = {
-  background: palette.gray50,
-  surface: palette.white,
-  text: palette.gray900,
-  textMuted: palette.gray600,
-  border: palette.gray300,
-  primary: palette.blue600,
-  onPrimary: palette.white,
-  danger: palette.red600,
-  success: palette.green600,
-  prompterBackground: palette.black,
-  prompterText: palette.white,
-  inverseSurface: palette.gray900,
-  onInverseSurface: palette.gray50,
-  inversePrimary: palette.blue300,
+  /** Fills that mark the next thing to do (primary button, switch track, slider fill). */
+  accent: string;
+  /** Text and icons on an accent fill. */
+  onAccent: string;
+  /** Accent used as text or an icon on bg/surface. */
+  accentText: string;
+  /** On-air: recording only. */
+  recording: string;
+  /** Destructive actions, as text only. */
+  destructiveText: string;
+  hairline: string;
+  /** True black behind prompt-only text (always dark). */
+  glass: string;
 };
 
 export const darkColors: ThemeColors = {
-  background: palette.gray900,
-  surface: palette.gray800,
-  text: palette.gray50,
-  textMuted: palette.gray300,
-  border: palette.gray600,
-  primary: palette.blue300,
-  onPrimary: palette.gray900,
-  danger: palette.red300,
-  success: palette.green300,
-  prompterBackground: palette.black,
-  prompterText: palette.white,
-  inverseSurface: palette.gray100,
-  onInverseSurface: palette.gray900,
-  inversePrimary: palette.blue600,
+  bg: palette.studioIndigo,
+  surface: palette.raisedIndigo,
+  surfaceHigh: palette.liftedIndigo,
+  text: palette.scriptWhite,
+  textMuted: palette.lavenderGrey,
+  accent: palette.tungsten,
+  onAccent: palette.studioIndigo,
+  accentText: palette.tungsten,
+  recording: palette.onAirRed,
+  destructiveText: palette.onAirRed,
+  hairline: 'rgba(244,239,230,0.08)',
+  glass: palette.glassBlack,
 };
+
+export const lightColors: ThemeColors = {
+  bg: palette.coolPaper,
+  surface: palette.paperWhite,
+  surfaceHigh: palette.mist,
+  text: palette.studioIndigo,
+  textMuted: palette.slate,
+  accent: palette.tungsten,
+  onAccent: palette.studioIndigo,
+  // Tungsten fails contrast on light backgrounds.
+  accentText: palette.deepTungsten,
+  recording: palette.onAirRed,
+  destructiveText: palette.deepRed,
+  hairline: 'rgba(20,25,51,0.10)',
+  // Prompt-only is always dark; kept for type completeness.
+  glass: palette.glassBlack,
+};
+
+/** 4-point grid. `edge` is the screen margin, `group` the gap between groups. */
+export const spacing = {
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  edge: 20,
+  xl: 24,
+  group: 28,
+  xxl: 32,
+} as const;
+
+export const radius = {
+  chip: 10,
+  input: 14,
+  group: 18,
+  card: 22,
+  sheet: 28,
+  pill: 999,
+} as const;
+
+/** Minimum touch target: 44 pt (iOS) / 48 dp (Android). We use 48 on both. */
+/** `bg` (studio indigo) at 55%: icon buttons over the camera preview. */
+export const CAMERA_BUTTON_BG = 'rgba(20,25,51,0.55)';
+
+export const MIN_TOUCH = 48;
+export const ROW_MIN_HEIGHT = 56;
+export const BUTTON_HEIGHT = 52;
+export const ICON_SIZE = 24;
+
+/** Font family names as registered by the expo-font config plugin (app.json). */
+export const fontFamilies = {
+  reading: 'Atkinson Hyperlegible Next',
+  display: 'Barlow Condensed',
+} as const;
+
+/** Type scale (dp). Use through `AppText` variants. */
+export const typeScale = {
+  screenTitle: {
+    fontFamily: fontFamilies.display,
+    fontWeight: '700',
+    fontSize: 36,
+    lineHeight: 40,
+  },
+  sectionTitle: {
+    fontFamily: fontFamilies.display,
+    fontWeight: '600',
+    fontSize: 22,
+    lineHeight: 28,
+  },
+  headerTitle: {
+    fontFamily: fontFamilies.display,
+    fontWeight: '600',
+    fontSize: 22,
+    lineHeight: 28,
+  },
+  editorTitle: {
+    fontFamily: fontFamilies.display,
+    fontWeight: '700',
+    fontSize: 32,
+    lineHeight: 38,
+  },
+  cardPreview: {
+    fontFamily: fontFamilies.reading,
+    fontWeight: '600',
+    fontSize: 21,
+    lineHeight: 28,
+  },
+  editorBody: {
+    fontFamily: fontFamilies.reading,
+    fontWeight: '400',
+    fontSize: 21,
+    lineHeight: 32,
+  },
+  body: { fontFamily: fontFamilies.reading, fontWeight: '400', fontSize: 16, lineHeight: 24 },
+  bodyMedium: {
+    fontFamily: fontFamilies.reading,
+    fontWeight: '500',
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  small: { fontFamily: fontFamilies.reading, fontWeight: '400', fontSize: 14, lineHeight: 20 },
+  button: { fontFamily: fontFamilies.reading, fontWeight: '600', fontSize: 16, lineHeight: 22 },
+  number: {
+    fontFamily: fontFamilies.display,
+    fontWeight: '600',
+    fontSize: 24,
+    lineHeight: 28,
+    fontVariant: ['tabular-nums'],
+  },
+} as const;
+
+export type TypeVariant = keyof typeof typeScale;

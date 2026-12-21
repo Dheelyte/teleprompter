@@ -1,8 +1,10 @@
 # Progress
 
-_Last updated: 2026-12-21 (session 2)_
+_Last updated: 2026-12-21 (session 3)_
 
 ## Current stage
+
+**Design refresh done** (branch `design-refresh`, merged locally to `main`; report at the end of this file; ADR 0005). Its device checks are W33–W35. **Back to where I stopped before it:** waiting for W32, Delight's re-test of the recording scroll and alert-card fixes. Any new Android build (preview or development) now includes both those fixes and the refresh.
 
 **All stages (0–7) are done in code.** What remains needs Delight: accounts, device checks, decisions and the releases themselves (Waiting on Delight below). Fixing reported results comes before any new work.
 
@@ -20,13 +22,14 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | 5. Voice-paced scrolling   | Done (code, flags off); go/no-go and real-speaker timelines pending (W22, W23) |
 | 6. Polish                  | Done; brand assets (W25) and device checks (W27) pending           |
 | 7. Release                 | Done (prepared); measurements, store forms and releases are Delight's (W28–W31) |
+| Design refresh             | Done (code); device checks, screenshots and frame numbers pending (W33–W35) |
 
 ## Waiting on Delight
 
 | #   | Item                                                                 | From                  | Notes                                                                                                                                                                                                                                                                |
 | --- | -------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | W1  | GitHub repository                                                    | Stage 0               | No remote and no `gh` CLI on this machine. Work is merged locally to `main`; once a repo exists, add the remote and push `main` and the stage branches yourself (rule 13 keeps pushes to `main` with you). CI is in `.github/workflows/ci.yml`.                      |
-| W2  | Expo/EAS account; run `eas init` and the first development build     | Stage 0               | EAS CLI is not signed in here. Commands are in `docs/qa/stage-0-spikes.md` → "Getting the build". `app.json` has an empty `extra.eas.projectId` until then.                                                                                                          |
+| W2  | Expo/EAS account; run `eas init` and the first development build     | Stage 0               | **Done 2026-12-21:** account `dheelyte`, project linked (`extra.eas.projectId` set), Android keystore on EAS. The first development build from this machine is W35. |
 | W3  | Apple Developer Program membership | Stage 0 | **2026-12-21: Delight doesn't want to pay for it for now.** Meanwhile iOS testing needs a Mac + Xcode + a free Apple ID (7-day installs), or testing happens on Android first. The paid membership is still required for TestFlight and the App Store, so the iOS beta (W20) and iOS release wait on it. |
 | W4  | Google Play Console account                                          | Stage 0               | Needed by Stage 4.                                                                                                                                                                                                                                                   |
 | W5  | Test phones: iPhone, low-end Android (2–3 GB RAM), mid-range Samsung | Stage 0               | Tell me the models and OS versions.                                                                                                                                                                                                                                  |
@@ -47,7 +50,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | W22 | **Voice go/no-go** on every test phone, plus the Option A check while recording (ADR 0003) | Stage 5 | `docs/qa/stage-5-voice.md`. Flags stay off until you decide. |
 | W23 | **Real readings for the replay harness**: Lab → Voice timeline, several speakers incl. Nigerian English | Stage 5 | Send the exported JSON files; I add them to `__fixtures__` and tune. |
 | W24 | **Decisions (Stage 5):** on-device only or allow cloud recognition with disclosure; voice languages at launch; a **legal check on patents** covering voice-tracked teleprompters before any public release | Stage 5 | Defaults: on-device only, English, flags off. |
-| W25 | **Decision (Stage 6): visual identity**: logo, colours, fonts | Stage 6 | Neutral design meanwhile. Colours live in `src/ui/tokens.ts`; the contrast test checks any new palette. |
+| W25 | **Decision: logo, app icon and app name** (the rest of the visual identity, i.e. colours, type, shapes and components, was **decided 2026-12-21** in the design brief; ADR 0005) | Stage 6 | Placeholders meanwhile; the splash background is already Studio indigo. When the icon arrives I'll also set up the iOS splash (`expo-splash-screen`). |
 | W26 | **Privacy policy URL** (`expo.extra.privacyPolicyUrl`): I'll draft the policy in Stage 7; you review and host it | Stage 6 | The Settings link is hidden while empty. |
 | W27 | **Run the Stage 6 checks**: VoiceOver/TalkBack on every screen, large text, dark mode, RTL scripts | Stage 6 | `docs/qa/stage-6-accessibility.md`. |
 | W28 | **EAS Update setup** after `eas init` (W2): run `eas update:configure` to add the updates URL (blocked for me by the deny rules, and it needs a login). The runtime policy (`fingerprint`) is already set | Stage 7 | `docs/release/release-process.md`. |
@@ -55,13 +58,18 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | W30 | **Review and submit the store forms**: App Store privacy labels, Play Data Safety, age ratings; **review and host the privacy policy** (then fill W26). Open question: whether the EAS Update client ID must be declared | Stage 7 | `docs/release/store-privacy.md`, `privacy-policy-draft.md`, `age-rating-and-screenshots.md`. |
 | W31 | **Decision: business model and paid features** (before Stage 7) | Stage 7 | Default: everything free. |
 | W32 | **Re-test recording scroll and the alert card** on a new Android preview build (`npx eas-cli build --profile preview --platform android`), and tell me which card wouldn't go away and what it said | 2026-12-21 | Fixes on `main`. |
+| W33 | **Run the design-refresh device checks**: smoothness on the low-end Android (masked fade vs gradient band, with the Lab frame counter), recorder outdoors with both cameras, the glyph string on a real phone, large text | Design refresh | `docs/qa/design-refresh.md`. Use the development build (W35). |
+| W34 | **Before/after screenshots** (360×640 and a large emulator, both themes, recorder front/back/recording) | Design refresh | No emulator here. `docs/design/README.md` explains how; `.maestro/screenshots.yaml` takes the "after" set. |
+| W35 | **Install the new development build** (Android) | Design refresh | https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/d961534e-1cb3-4a5b-946b-8eed9ad70bca (started 2026-12-21). It's a dev client: run `npx expo start` and open the project from it. |
+| W36 | **Decision: reading font for Yoruba, Igbo and Hausa scripts** | Design refresh | Atkinson Hyperlegible Next lacks the dot-below letters (ẹ ọ ṣ ị ụ) and the hooked letters, so those scripts are drawn in the system font (never mixed). Option: add Andika or Noto Sans (both OFL) for user text. ADR 0005. |
 | W21 | **Camera library final pick** from the Stage 0 spikes (W6) | Stage 4 | expo-camera was removed in Stage 4 as the plan requires before the first beta (VisionCamera, ADR 0001). To run the Stage 0 spikes with both libraries, build the `spikes-both-cameras` git tag. If the spikes favour expo-camera, I'll swap the adapter back. |
-| W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. 8 flows: onboarding, scripts (kill mid-edit, delete+undo, delete+restore), prompter (play/pause/speed, modes), recording (record-take, save+delete). Install a preview or dev build, then `maestro test .maestro`. Recording flows need a camera (the emulator’s virtual camera works). |
+| W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Updated for the design refresh (tabs, New script sheet, testIDs instead of visible text; the sample script now comes through onboarding). 8 flows: onboarding, scripts (kill mid-edit, delete+undo, delete+restore), prompter (play/pause/speed, modes), recording (record-take, save+delete). Install a preview or dev build, then `maestro test .maestro`. Recording flows need a camera (the emulator’s virtual camera works). |
 
 ## Decisions
 
 - [ADR 0001: Camera library](decisions/0001-camera-library.md): VisionCamera 5, **provisional** until device results.
 - [ADR 0004: Remote feature flags](decisions/0004-remote-feature-flags.md): proposed; small static JSON, applied on next launch.
+- [ADR 0005: Visual design](decisions/0005-visual-design.md): accepted (Delight's brief); logo, icon and name still open.
 
 ## Assumptions you can overturn
 
@@ -71,14 +79,14 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 - **A4. Expo Router routes** live in `app/` at the root, as in the plan's folder structure (the SDK 58 template suggests `src/app/`; both work).
 - **A5. Sentry** is pinned to the SDK-bundled `~8.28.1` and is only `require`d when `EXPO_PUBLIC_SENTRY_DSN` is set. Its config plugin (source-map upload) is added when the DSN and org arrive (Stage 4).
 - **A6.** Android `blockedPermissions` strips location and overlay permissions that libraries might pull in.
-- **A7. "Paste"** in the library means "Paste as new script" (reads the clipboard, adds `expo-clipboard`). In the editor, Paste and Import replace the text after a confirmation. Normal paste inside the text field also works.
+- **A7 (superseded by the design refresh). "Paste"** in the library means "Paste as new script" (reads the clipboard, adds `expo-clipboard`). In the editor, Paste and Import replace the text after a confirmation. Normal paste inside the text field also works.
 - **A8. Library sort** is by last opened, falling back to created time for scripts never opened. Creating a script counts as opening it.
 - **A9. Search folding** also maps letters that don't decompose (Hausa ɓ ɗ ƙ ƴ, ŋ, ø, ß …) to plain Latin, so people without those keys can still find scripts.
 - **A10. Word count** uses `Intl.Segmenter` when the JS engine has it; otherwise whitespace tokens plus CJK characters ÷ 1.5. Hermes support for `Intl.Segmenter` is unverified; either path gives a sensible count.
 - **A11. "Export all"** produces one human-readable `.txt` (`===== Title =====` blocks) via the share sheet, so users can save it to Drive, email or WhatsApp.
 - **A12. Purge** of scripts deleted more than 30 days ago runs at each app launch.
 - **A13. Recording button** in the editor was disabled until Stage 3; it is now enabled (disabled only when the script is empty).
-- **A14. Steppers, not sliders**, for prompter settings: no extra native dependency, precise, and fully accessible (adjustable role). Easy to swap later.
+- **A14 (superseded by the design refresh: sliders, with fine −/+ for speed only). Steppers, not sliders**, for prompter settings: no extra native dependency, precise, and fully accessible (adjustable role). Easy to swap later.
 - **A15. Pinch** shows a live scale on the UI thread and commits the new font size when the fingers lift (one re-render), then puts the same word back on the reading line.
 - **A16. Reduce Motion:** the control bar appears and disappears without animation. Scrolling itself is the feature the user starts, so it is not reduced. The 250 ms speed ramps stay, since they reduce motion jolts.
 - **A17. "Apply to: All scripts / This script only"** in the prompter settings: switching back to "All scripts" removes this script's overrides for every profile.
@@ -99,9 +107,16 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 - **A33. Matcher fixtures are synthetic** until real readings arrive (W23); they are labelled `"synthetic": true` and their ground truth comes from how they were generated.
 - **A34. Onboarding** shows once (stored in the `app` settings key); "Show the introduction again" is in Settings. Existing beta testers will see it once after updating.
 - **A35. Settings screen** holds reading/layout defaults per profile, recording options, analytics opt-out and About. The storage and auto-stop options moved there from the Recordings screen (A26 superseded).
-- **A36. Analytics opt-out** is stored and applied at launch even though no vendor is chosen (W17), so the switch already works when one is added.
+- **A36 (changed by the design brief, section 8: the switch is now an opt-in that defaults to off, and everyone, including people who never touched it, starts opted out). Analytics opt-out** is stored and applied at launch even though no vendor is chosen (W17), so the switch already works when one is added.
 - **A37. Android package** uses the same ID as iOS (`com.primerly.teleprompter`); Delight gave one ID.
 - **A38. Android first:** with no Apple membership (W3), device testing and the first beta start on Android (no paid account needed to build and install APKs). iOS is tested only when a Mac is available.
+- **A39. Font fallback is per text element:** if the brand font can't draw every character of a title, card preview, editor text or script, that element uses the system font as a whole. The prompter decides once per script (ADR 0005).
+- **A40. Empty new scripts:** a script is discarded when you leave the editor only if its title and text are blank (spaces and line breaks count as blank) and it has no recordings. It is deleted outright, not sent to Recently deleted.
+- **A41. Recordings tab summary** counts only takes whose file is still in the app ("5 recordings use 1.2 GB"); gallery-only takes are listed but don't count towards the space used.
+- **A42. Review screen** follows the recorder and is always dark there. Opened from the Recordings tab, it follows the system theme.
+- **A43. Recorder speed pill** shows in Auto mode while ready and while recording. During a take it changes the speed but doesn't open the Display sheet, which is closed while recording.
+- **A44. "Add the sample script"** is no longer a library button. The sample comes from onboarding ("Try the sample script", which can be replayed from Settings).
+- **A45. "Done" in the review screen** is the ✕ in its header (label "Done"), so the four actions the brief lists stay at the bottom.
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -430,3 +445,111 @@ The plan says to remove the unused camera library before the first beta "using w
 Regression tests: `engineIdentity.test.tsx` and `Snackbar.test.tsx`, both confirmed to fail on the old code. Needs a new preview build to re-check on the phone (W32).
 
 **Open question:** which card was it? If it was the red card saying storage or battery is low when the phone has plenty of space or charge, that's a separate bug in the reading on Android, and I need the card's exact wording.
+
+## Design refresh report
+
+This would be the PR description. Branch `design-refresh`, merged locally with `--no-ff` after typecheck, lint, format check and tests (assumption A1).
+
+### 1. What was built
+
+- **Tokens and theme:**
+  - Palette and semantic tokens per the brief, in both themes (`src/ui/tokens.ts`).
+  - `ThemeProvider` follows the system. `ForceDark` covers the recorder and prompt-only. `SchemeProvider` is used by the gallery.
+  - The navigation theme matches, with no white bars. Status bar icons follow the theme.
+- **Type:**
+  - Atkinson Hyperlegible Next and Barlow Condensed are embedded with the `expo-font` plugin (418 KB) and listed on the licences screen.
+  - Coverage is computed at build time from the font files, with content-aware fallback to the system font (ADR 0005).
+- **Components** (`src/ui`): AppText, Icon, PressableScale, Button (4 variants), IconButton (plain and camera), sliding Segmented, Switch, Slider/SliderRow, SettingsGroup/Row, ScriptCard, SearchField, Chip, BottomSheet, ActionList, TabBar, Fab, Snackbar with Undo, EmptyState, large titles that collapse into the header.
+- **Screens:**
+  - Bottom tabs: Scripts, Recordings, Settings.
+  - **Scripts:**
+    - Cards lead with the opening line, then the title, then details and a recordings count.
+    - A ⋯ menu holds Recently deleted and Export all scripts.
+    - A floating New script button opens a sheet: Blank script, Paste from clipboard, Import a text file.
+    - Swiping reveals Duplicate and Delete. The empty state reads "Write or paste your first script".
+  - **Editor:**
+    - The header has ‹, a "Saved ✓" that fades in, and ⋯ (or Done while typing).
+    - Barlow title with "Untitled script" placeholder, details, and a recordings chip.
+    - The bottom bar has Prompt only and Record, and is hidden while the keyboard is open.
+  - **Settings:**
+    - Groups in this order: Reading, Layout, Recording, Storage, Privacy, About.
+    - Layout has a one-line description per layout and a live preview, and shows only the controls that apply.
+  - **Recordings:**
+    - A storage summary with "Free up space" (multi-select).
+    - Rows show a camera tile, the script title, length, size, date and gallery status.
+    - The per-script list opens from the editor chip.
+  - **Review:** the video sits in a 22-radius frame, with Save to gallery, Share, Record again and Delete.
+  - **Prompt-only:**
+    - True black with Script white text, the new reading line and fades.
+    - Camera-style buttons, a speed pill and a tungsten play button. Controls still hide after 3 s.
+  - **Recorder:**
+    - Scrims, 48 dp camera buttons, `camera-reverse-outline` for flip, a speed pill above record, and a countdown chip ("3 s" with a timer icon).
+    - The countdown uses large Barlow numbers that shrink in with a haptic each.
+    - While recording: an on-air red line with a glow, a pulsing-dot timer pill, and the record button morphing into a rounded square.
+    - The text area fades out over its last 15% (masked fade, with a Lab toggle for the gradient band).
+    - The back camera gets a lighter dimmer and a text shadow. The Display sheet is ≤ 55% tall and starts with Speed and Text size.
+  - Onboarding, Recently deleted, licences and the permission screen are rebuilt from the same parts.
+- **UX fixes (brief section 5):**
+  - Empty new scripts are discarded when you leave the editor.
+  - The recorder has a speed pill, and the Display sheet is reordered.
+  - Settings are separated into groups; switches replace On/Off segments.
+  - Tabs replace header buttons, and the brief's wording changes are applied.
+- **Section 8:** "Share anonymous usage statistics" now defaults to **off** for everyone (`analyticsOptIn`).
+- **Lab:** a UI gallery (every component, both themes, 100%/200% text, the glyph string in every style) and the fade toggle.
+- **Splash:** Android splash and window background are Studio indigo (`plugins/withSplashBackground.js`).
+
+### 2. Decisions
+
+ADR 0005. Things worth your attention:
+
+- **Three dependencies, not two.** `@react-native-masked-view/masked-view` (the brief's fade), `@expo/vector-icons` and `expo-font` (made direct).
+  - Ionicons is not in SDK 58's `expo` package, so using it needs `@expo/vector-icons`.
+  - expo-doctor requires `expo-font` as its peer. It was already installed through `expo` and is the plugin that embeds the fonts.
+  - `expo-linear-gradient` was already there. No blur library.
+- **Glyph coverage.** Atkinson misses the dot-below and hooked letters, and Barlow misses Ṣ, Ṅ, Ǹ and the hooked letters. Text containing them uses the system font, a whole element at a time (W36 has the Andika/Noto option).
+- **Red on Lifted indigo:** in dark mode it measures 3.75:1, so red is used there only for icons. Swipe-to-delete sits on `surface`.
+- **Thumbnails:** camera-icon tiles, because expo-video thumbnails need `expo-image`, which isn't installed.
+- **iOS splash** stays default until the icon exists (W25).
+
+### 3. Tests
+
+- 30 suites, 303 tests, all passing. typecheck, lint (zero warnings) and the format check are clean, and expo-doctor passes 20/20.
+- New tests:
+  - Contrast for every token pair in both themes, plus camera overlays.
+  - Font coverage: the JSON must match the font files, plus the fallback rules.
+  - Script details wording ("82 words, about 35 seconds", "Empty script").
+  - `approxReadTime`.
+  - Empty-script discard (spaces and line breaks count as blank; scripts with recordings are kept).
+  - The analytics default being off, and old opt-out values being ignored.
+  - Layout controls per profile.
+- The Jest mocks for Reanimated and Worklets are custom (`test/`), because the official 4.7 mock crashes under jest-expo.
+- **Maestro:** all 8 flows are updated (tabs, New script sheet, testIDs, and the sample script via onboarding). There is a new `screenshots.yaml`, excluded from the normal run. They have not been run here (no emulator, W12).
+
+### 4. Device checks
+
+None run (no emulator or phone here). Waiting: W33 (`docs/qa/design-refresh.md`), W34 (screenshots), W35 (development build).
+
+**Frame budget:** before and after numbers can't be measured here. W33 #1 lists exactly what to measure, for both the masked fade and the gradient band.
+
+### 5. Known issues and risks
+
+- **App size grows by about 1 MB:**
+  - JS bundle: 6,878,187 → 7,041,595 B.
+  - Bundled assets: 22,750 → 412,474 B (Ionicons font).
+  - Embedded fonts: +418,168 B.
+  - masked-view native: not measured.
+- **Masked fade over live video** is the main performance risk on the low-end Android. The band fallback is one toggle away.
+- **Screenshots:** the before/after screenshots aren't in the PR, because there's no emulator here (W34).
+- **iOS:** no iOS run at all (W3). The fonts are registered by file. Family names were checked from the font files (nameID 16), not on a device.
+- **Theme:** the system theme is read through `useColorScheme`. Expo warns that `userInterfaceStyle` on Android wants `expo-system-ui` for the native side. It isn't installed, so the JS theme switches but the Android window background stays Studio indigo in light mode. This shows only during launch.
+
+### 6. Questions for Delight
+
+- W36: should the reading font cover Yoruba, Igbo and Hausa (Andika or Noto Sans), or is the system font fallback fine for those scripts?
+- Is the third dependency (`@expo/vector-icons` for Ionicons) acceptable? The alternative is drawing the ~40 icons as our own SVGs, which needs `react-native-svg`: also a dependency, and more work.
+
+### Development build
+
+Started 2026-12-21 from branch `design-refresh` (commit after `5e4b79a`): `npx eas-cli build --profile development --platform android` (an APK, Lab on, remote keystore). Logs and download: https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/d961534e-1cb3-4a5b-946b-8eed9ad70bca
+
+It's a development client, so it needs `npx expo start` on the same network to load the JS. For a standalone phone build that includes the refresh and the W32 fixes, run `npx eas-cli build --profile preview --platform android`.

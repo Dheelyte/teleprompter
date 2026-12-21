@@ -1,5 +1,16 @@
+import MaskedViewClass from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactElement,
+} from 'react';
 import {
   StyleSheet,
   Text,
@@ -7,12 +18,14 @@ import {
   type LayoutChangeEvent,
   type StyleProp,
   type TextLayoutEvent,
+  type ViewProps,
   type ViewStyle,
 } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import type { LayoutSettings } from '@/features/settings';
 import { isRtl } from '@/lib/text';
+import { fontFamilies, fontFor } from '@/ui';
 
 import { splitIntoBlocks, type Block } from './blocks';
 import {
@@ -22,10 +35,19 @@ import {
   type BlockLayout,
   type IndexedLine,
 } from './lineIndex';
+import { useFadeMode } from './fadeMode';
+import { ReadingLine } from './ReadingLine';
 import type { PrompterEngine } from './usePrompterEngine';
 
+// masked-view 0.3.2 types its class through a mixin constructor that React 19's
+// JSX types don't accept as a component; the runtime component is fine.
+const MaskedView = MaskedViewClass as unknown as ComponentType<
+  ViewProps & { maskElement: ReactElement; androidRenderingMode?: 'software' | 'hardware' }
+>;
+
 const REBUILD_DEBOUNCE_MS = 120;
-const EDGE_FADE = 28;
+/** The text area ends in a fade over its last 15% (ADR 0006). */
+const FADE_FRACTION = 0.15;
 
 type Props = {
   body: string;
@@ -185,10 +207,14 @@ export function PrompterView({
     [scheduleRebuild],
   );
 
+  // One family for the whole script: Atkinson when it covers every letter,
+  // otherwise the system font (never mixed within a script).
+  const fontFamily = useMemo(() => fontFor(fontFamilies.reading, body), [body]);
   const textStyle = useMemo(
     () => [
       styles.text,
       {
+        fontFamily,
         color: textColor,
         fontSize: layout.fontSize,
         lineHeight: lineHeightPx,
@@ -196,7 +222,7 @@ export function PrompterView({
       },
       textShadow ? styles.shadow : null,
     ],
-    [textColor, layout.fontSize, lineHeightPx, textShadow],
+    [fontFamily, textColor, layout.fontSize, lineHeightPx, textShadow],
   );
 
   const pinch = engine.pinchScale;
@@ -205,17 +231,22 @@ export function PrompterView({
     return { transform: [{ translateY: guideY - s * engineState.value.offset }, { scale: s }] };
   }, [guideY]);
 
+  const fadeMode = useFadeMode();
   const bg = solidBackground ?? `rgba(0,0,0,${layout.backgroundDim})`;
-  const fadeColor = solidBackground ?? 'rgba(0,0,0,0)';
   const dimTop = solidBackground ? withAlpha(solidBackground, 0.55) : 'rgba(0,0,0,0.45)';
   const dimEnd = solidBackground ? withAlpha(solidBackground, 0) : 'rgba(0,0,0,0)';
+  // Which edge fades: the far edge of a camera text area (bottom when it sits at
+  // the top, top for the bottom strip); both edges in full-screen prompt-only.
+  const edge: FadeEdge = solidBackground
+    ? 'both'
+    : layout.textAnchor === 'bottom'
+      ? 'top'
+      : 'bottom';
+  const fadePx = area.h * FADE_FRACTION;
+  const masked = !solidBackground && fadeMode === 'mask' && area.h > 0;
 
-  return (
-    <View
-      style={[styles.area, { backgroundColor: bg }, style]}
-      onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-      pointerEvents="none"
-    >
+  const inner = (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: bg }]}>
       <View style={[StyleSheet.absoluteFill, layout.mirror ? styles.mirror : null]}>
         <Animated.View
           style={[styles.content, { paddingHorizontal: marginPx }, animated]}
@@ -237,7 +268,7 @@ export function PrompterView({
         </Animated.View>
       </View>
 
-      {/* Reading-position aid: dim what has passed the guide line (static, never per word). */}
+      {/* Reading-position aid: dim what has passed the reading line (static, never per word). */}
       {guideY > lineHeightPx ? (
         <LinearGradient
           colors={[dimTop, dimEnd]}
@@ -245,23 +276,67 @@ export function PrompterView({
         />
       ) : null}
       {layout.guideLine ? (
-        <View
-          style={[
-            styles.overlay,
-            styles.guide,
-            { top: guideY - lineHeightPx * 0.1, height: lineHeightPx * 1.2 },
-          ]}
+        <ReadingLine y={guideY} lineHeight={lineHeightPx} margin={marginPx} />
+      ) : null}
+    </View>
+  );
+
+  return (
+    <View
+      style={[styles.area, style]}
+      onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      pointerEvents="none"
+      testID="prompter-text-area"
+    >
+      {masked ? (
+        // Fades text and dimmer together into the camera picture.
+        <MaskedView
+          style={StyleSheet.absoluteFill}
+          androidRenderingMode="hardware"
+          maskElement={<FadeMask edge={edge} />}
+        >
+          {inner}
+        </MaskedView>
+      ) : (
+        <>
+          {inner}
+          <FadeBands edge={edge} size={fadePx} color={solidBackground ?? 'rgba(0,0,0,0.85)'} />
+        </>
+      )}
+    </View>
+  );
+}
+
+type FadeEdge = 'top' | 'bottom' | 'both';
+
+function FadeMask({ edge }: { edge: FadeEdge }) {
+  const solid = 1 - FADE_FRACTION;
+  const colors: [string, string, string] =
+    edge === 'top' ? ['transparent', '#000', '#000'] : ['#000', '#000', 'transparent'];
+  const locations: [number, number, number] =
+    edge === 'top' ? [0, FADE_FRACTION, 1] : [0, solid, 1];
+  return <LinearGradient style={StyleSheet.absoluteFill} colors={colors} locations={locations} />;
+}
+
+/** Gradient bands (prompt-only, and the fallback over a camera when the mask is off). */
+function FadeBands({ edge, size, color }: { edge: FadeEdge; size: number; color: string }) {
+  if (size <= 0) return null;
+  const clear = withAlpha(color, 0);
+  return (
+    <>
+      {edge !== 'bottom' ? (
+        <LinearGradient
+          colors={[color, clear]}
+          style={[styles.overlay, { top: 0, height: size }]}
         />
       ) : null}
-      <LinearGradient
-        colors={[fadeColor, withAlpha(fadeColor, 0)]}
-        style={[styles.overlay, { top: 0, height: EDGE_FADE }]}
-      />
-      <LinearGradient
-        colors={[withAlpha(fadeColor, 0), fadeColor]}
-        style={[styles.overlay, { bottom: 0, height: EDGE_FADE }]}
-      />
-    </View>
+      {edge !== 'top' ? (
+        <LinearGradient
+          colors={[clear, color]}
+          style={[styles.overlay, { bottom: 0, height: size }]}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -279,19 +354,13 @@ function withAlpha(color: string, alpha: number): string {
 const styles = StyleSheet.create({
   area: { overflow: 'hidden' },
   content: { position: 'absolute', top: 0, left: 0, right: 0, transformOrigin: 'top' },
-  text: { fontWeight: '500' },
+  text: { fontWeight: '600' },
   noGap: { marginBottom: 0 },
   shadow: {
-    textShadowColor: 'rgba(0,0,0,0.85)',
-    textShadowRadius: 6,
+    textShadowColor: 'rgba(0,0,0,0.7)',
+    textShadowRadius: 4,
     textShadowOffset: { width: 0, height: 1 },
   },
   mirror: { transform: [{ scaleX: -1 }] },
   overlay: { position: 'absolute', left: 0, right: 0 },
-  guide: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-  },
 });

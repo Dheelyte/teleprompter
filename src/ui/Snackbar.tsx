@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppText } from './AppText';
+import { Icon } from './Icon';
 import { useTheme } from './theme';
 import { MIN_TOUCH, radius, spacing } from './tokens';
 
@@ -18,11 +21,14 @@ const DURATION_MS = 6000;
 export function Snackbar({
   message,
   onDismiss,
+  bottomOffset = 0,
 }: {
   message: SnackbarMessage | null;
   onDismiss: () => void;
+  /** Extra space above the bottom inset (tab bar, bottom action bar). */
+  bottomOffset?: number;
 }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   // Callers often pass an inline onDismiss; keying the timer on it restarted the
@@ -40,16 +46,25 @@ export function Snackbar({
   }, [message]);
 
   if (!message) return null;
-  const bg = colors.inverseSurface;
-  const fg = colors.onInverseSurface;
   return (
     <View
-      style={[styles.wrap, { bottom: insets.bottom + spacing.lg }]}
+      style={[styles.wrap, { bottom: insets.bottom + spacing.lg + bottomOffset }]}
       pointerEvents="box-none"
       accessibilityLiveRegion="polite"
     >
-      <View style={[styles.bar, { backgroundColor: bg }]} testID="snackbar">
-        <Text style={[styles.text, { color: fg }]}>{message.text}</Text>
+      <Animated.View
+        entering={FadeInDown.duration(180)}
+        exiting={FadeOut.duration(120)}
+        style={[
+          styles.bar,
+          { backgroundColor: colors.surfaceHigh },
+          scheme === 'light' ? styles.shadow : null,
+        ]}
+        testID="snackbar"
+      >
+        <AppText variant="body" style={styles.text}>
+          {message.text}
+        </AppText>
         {message.actionLabel && message.onAction ? (
           <Pressable
             accessibilityRole="button"
@@ -61,9 +76,9 @@ export function Snackbar({
             }}
             style={styles.action}
           >
-            <Text style={[styles.actionText, { color: colors.inversePrimary }]}>
+            <AppText variant="button" tone="accent">
               {message.actionLabel}
-            </Text>
+            </AppText>
           </Pressable>
         ) : null}
         <Pressable
@@ -73,9 +88,9 @@ export function Snackbar({
           onPress={onDismiss}
           style={styles.close}
         >
-          <Text style={[styles.closeText, { color: fg }]}>✕</Text>
+          <Icon name="close" color={colors.textMuted} size={20} />
         </Pressable>
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -87,26 +102,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  closeText: { fontSize: 18, fontWeight: '700' },
-  wrap: { position: 'absolute', left: spacing.lg, right: spacing.lg },
+  wrap: { position: 'absolute', left: spacing.edge, right: spacing.edge },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.input,
     paddingLeft: spacing.lg,
     minHeight: MIN_TOUCH + 8,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
   },
-  text: { flex: 1, paddingVertical: spacing.md, fontSize: 15 },
+  shadow: {
+    elevation: 6,
+    shadowColor: '#141933',
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  text: { flex: 1, paddingVertical: spacing.md },
   action: {
     minHeight: MIN_TOUCH,
     minWidth: MIN_TOUCH,
     paddingHorizontal: spacing.lg,
     justifyContent: 'center',
   },
-  actionText: { fontWeight: '700', fontSize: 15 },
 });

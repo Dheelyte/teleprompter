@@ -1,38 +1,88 @@
-import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { AppText } from './AppText';
+import { Icon, type IconName } from './Icon';
+import { PressableScale } from './PressableScale';
 import { useTheme } from './theme';
-import { MIN_TOUCH, fontSize, radius, spacing } from './tokens';
+import { BUTTON_HEIGHT, MIN_TOUCH, radius, spacing } from './tokens';
 
-type Props = Omit<PressableProps, 'children'> & {
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'destructive';
+
+type Props = {
   label: string;
+  onPress?: () => void;
+  variant?: ButtonVariant;
+  icon?: IconName;
+  /** Small coloured dot before the label (the Record button). */
+  dot?: string;
+  disabled?: boolean;
   accessibilityLabel?: string;
-  variant?: 'primary' | 'secondary' | 'danger';
+  accessibilityHint?: string;
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
+  /** Fill the row (equal-width bottom bars). */
+  grow?: boolean;
 };
 
-export function Button({ label, variant = 'primary', disabled, style, ...rest }: Props) {
+/**
+ * Pill buttons. Primary (tungsten fill) marks the next thing to do: at most one
+ * per screen. Secondary is a surface fill; quiet and destructive are text only.
+ */
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  icon,
+  dot,
+  disabled,
+  accessibilityLabel,
+  accessibilityHint,
+  testID,
+  style,
+  grow,
+}: Props) {
   const { colors } = useTheme();
+  const filled = variant === 'primary' || variant === 'secondary';
   const bg =
-    variant === 'primary' ? colors.primary : variant === 'danger' ? colors.danger : colors.surface;
-  const fg = variant === 'secondary' ? colors.text : colors.onPrimary;
+    variant === 'primary'
+      ? colors.accent
+      : variant === 'secondary'
+        ? colors.surface
+        : 'transparent';
+  const fg =
+    variant === 'primary'
+      ? colors.onAccent
+      : variant === 'quiet'
+        ? colors.accentText
+        : variant === 'destructive'
+          ? colors.destructiveText
+          : colors.text;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={rest.accessibilityLabel ?? label}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      style={(state) => [
+      onPress={onPress}
+      haptic={variant === 'primary'}
+      testID={testID}
+      style={[
         styles.base,
-        {
-          backgroundColor: bg,
-          borderColor: colors.border,
-          opacity: disabled ? 0.5 : state.pressed ? 0.8 : 1,
-        },
-        typeof style === 'function' ? style(state) : style,
+        filled ? styles.filled : styles.text,
+        { backgroundColor: bg },
+        grow ? styles.grow : null,
+        style,
       ]}
-      {...rest}
     >
-      <Text style={[styles.label, { color: fg }]}>{label}</Text>
-    </Pressable>
+      <View style={styles.inner}>
+        {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
+        {icon ? <Icon name={icon} size={20} color={fg} /> : null}
+        <AppText variant="button" style={{ color: fg }} numberOfLines={2}>
+          {label}
+        </AppText>
+      </View>
+    </PressableScale>
   );
 }
 
@@ -40,11 +90,18 @@ const styles = StyleSheet.create({
   base: {
     minHeight: MIN_TOUCH,
     minWidth: MIN_TOUCH,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontSize: fontSize.md, fontWeight: '600' },
+  filled: { minHeight: BUTTON_HEIGHT, paddingHorizontal: spacing.xl },
+  text: { paddingHorizontal: spacing.md },
+  grow: { flex: 1 },
+  inner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  dot: { width: 10, height: 10, borderRadius: 5 },
 });
