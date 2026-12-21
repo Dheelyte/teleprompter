@@ -4,17 +4,18 @@ _Last updated: 2026-12-21 (session 1)_
 
 ## Current stage
 
-**Stage 1: Scripts**, about to start, on branch `stage-1-scripts` from `main`.
+**Stage 2: Prompter engine**, on branch `stage-2-prompter` from `main`.
 
-Stage 0 code is done and merged locally to `main` (see the assumption about the missing GitHub remote). Its device spikes are waiting on Delight.
+Stages 0 and 1 are done and merged locally to `main` (see assumption A1). Their device checks are waiting on Delight.
 
 ## Done / in progress
 
 | Stage                      | State                                                            |
 | -------------------------- | ---------------------------------------------------------------- |
 | 0. Setup and device spikes | Done (code); device spikes pending (`docs/qa/stage-0-spikes.md`) |
-| 1. Scripts                 | Next                                                             |
-| 2–7                        | Not started                                                      |
+| 1. Scripts                 | Done; device checks pending (`docs/qa/stage-1-scripts.md`)       |
+| 2. Prompter engine         | In progress                                                      |
+| 3–7                        | Not started                                                      |
 
 ## Waiting on Delight
 
@@ -30,6 +31,8 @@ Stage 0 code is done and merged locally to `main` (see the assumption about the 
 | W8  | **Decision:** minimum iOS and Android versions                       | Stage 0               | SDK 58 minimums: **iOS 16.4**, **Android 7.0 (API 24)**. Recommendation: keep both. API 24 keeps older low-end Androids in reach at little cost; raising it saves nothing meaningful. Revisit iOS when Stage 5 picks SpeechAnalyzer (iOS 26+) vs SFSpeechRecognizer. |
 | W9  | **Decision:** where to host the remote flags JSON                    | Stage 0               | ADR 0004. Until then all flags stay off (compiled defaults).                                                                                                                                                                                                         |
 | W10 | **Decision:** remote control for glass rigs (Bluetooth clickers)     | Stage 2 (added early) | Default: not in v1.                                                                                                                                                                                                                                                  |
+| W11 | **Run the Stage 1 device checks** (long-script typing on the low-end Android) | Stage 1 | `docs/qa/stage-1-scripts.md`. |
+| W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Flows: kill mid-edit, delete+undo, delete+restore. |
 
 ## Decisions
 
@@ -44,6 +47,13 @@ Stage 0 code is done and merged locally to `main` (see the assumption about the 
 - **A4. Expo Router routes** live in `app/` at the root, as in the plan's folder structure (the SDK 58 template suggests `src/app/`; both work).
 - **A5. Sentry** is pinned to the SDK-bundled `~8.28.1` and is only `require`d when `EXPO_PUBLIC_SENTRY_DSN` is set. Its config plugin (source-map upload) is added when the DSN and org arrive (Stage 4).
 - **A6.** Android `blockedPermissions` strips location and overlay permissions that libraries might pull in.
+- **A7. "Paste"** in the library means "Paste as new script" (reads the clipboard, adds `expo-clipboard`). In the editor, Paste and Import replace the text after a confirmation. Normal paste inside the text field also works.
+- **A8. Library sort** is by last opened, falling back to created time for scripts never opened. Creating a script counts as opening it.
+- **A9. Search folding** also maps letters that don't decompose (Hausa ɓ ɗ ƙ ƴ, ŋ, ø, ß …) to plain Latin, so people without those keys can still find scripts.
+- **A10. Word count** uses `Intl.Segmenter` when the JS engine has it; otherwise whitespace tokens plus CJK characters ÷ 1.5. Hermes support for `Intl.Segmenter` is unverified; either path gives a sensible count.
+- **A11. "Export all"** produces one human-readable `.txt` (`===== Title =====` blocks) via the share sheet, so users can save it to Drive, email or WhatsApp.
+- **A12. Purge** of scripts deleted more than 30 days ago runs at each app launch.
+- **A13. Recording button** in the editor is visible but disabled until Stage 3.
 
 ## Library versions (checked 2026-12-21)
 
@@ -110,3 +120,36 @@ Latest stable Expo SDK: **58** (`expo` 58.1.4; SDK 59 is `next`). React Native 0
 ### 6. Questions for Delight
 
 - W7, W8, W9 above.
+
+---
+
+## Stage 1 report: Scripts
+
+### 1. What was built
+- **Database:** `src/db/`: a small `Db` interface implemented by expo-sqlite (`expoDb.ts`: foreign keys and WAL on every open, exclusive transactions) and by Node's built-in SQLite for tests (`testing/nodeDb.ts`). Append-only migrations with a `schema_migrations` table, each migration in its own transaction (`migrations.ts`). `DbProvider` opens and migrates before the UI renders, with a retry screen on failure.
+- **Repository:** `src/features/scripts/repository.ts`: create, update (one statement; recomputes `search_text` and `word_count`), mark opened, list (by last opened, 300-character preview only), accent-insensitive `LIKE` search with escaped wildcards, duplicate, soft delete, restore, delete permanently, purge after 30 days, export all.
+- **Text:** `text.ts`: search folding (NFKD, marks stripped, Hausa hooked letters), word counting with `Intl.Segmenter` or a CJK-aware fallback, read time, first line, RTL detection, safe file names.
+- **Autosave:** `autosave.ts`: 800 ms debounce, flush on blur, on app background and on leaving the screen; never two saves at once; a failed save keeps the text and retries.
+- **Screens:** library (search, swipe to duplicate/delete with accessibility actions, undo snackbar, empty state with a sample, paste as new, import `.txt`, export all, Recently deleted), editor (uncontrolled inputs so long scripts don't re-render per keystroke, Saved indicator, live word count and duration, paste/import/share `.txt`, Prompt only and Record buttons disabled with a message when empty), Recently deleted (days left, restore, delete for good with confirmation).
+- **Lab:** buttons to create 5k/10k/20k-word scripts and seed 2,000 scripts with timings.
+- **New dependencies:** `expo-clipboard` (paste as new script), `expo-asset` (required peer of `expo-sqlite`).
+
+### 2. Decisions
+- No new ADRs. Assumptions A7–A13 above.
+
+### 3. Tests
+- Jest: 7 suites, 67 tests (incl. flags 7 and analytics 2, written to close a Stage 0 gap). Repository (14, incl. Yoruba/Igbo/Hausa search, `%`/`_` escaping, 30-day purge, recordings surviving script deletion, 2,000-script list+search under 500 ms on this machine), migrations (6: empty → latest, idempotent, every released version → latest with data kept, failed migration rolls back, foreign keys enforced), text (22), autosave (6), export helpers (3).
+- Coverage of logic modules: run `npm run test:ci` for the numbers; repository, migrations, text, autosave and export helpers are covered end to end.
+- Maestro: three flows in `.maestro/` written, **not run** (no emulator here; W12).
+
+### 4. Device checks
+- `docs/qa/stage-1-scripts.md` (W11): 5k/20k-word typing on the low-end Android, 2,000-script list, languages.
+
+### 5. Known issues and risks
+- **Editor performance at 20,000 words is unmeasured.** The editor uses a plain uncontrolled `TextInput`; word count runs 250 ms after typing stops. If the low-end Android lags, options are (a) a paged editor that edits one section at a time, (b) a native text view module. Neither is started without your go-ahead.
+- The body input's alignment follows the script's direction when it opens; it doesn't flip live while typing.
+- `KeyboardAvoidingView` offset on iOS is a fixed estimate; check the editor toolbar isn't hidden by the keyboard.
+- Swipe actions are on the right only (swipe left to reveal), in both LTR and RTL.
+
+### 6. Questions for Delight
+- None new.
