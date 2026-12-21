@@ -1,2 +1,9 @@
 export { createFrameStats, recordFrame, droppedPercent, type FrameStats } from './frameStats';
 export { FrameCounterOverlay, useFrameStats } from './FrameCounter';
+export { PrompterScreen } from './PrompterScreen';
+export { PrompterView } from './PrompterView';
+export { usePrompterEngine, type PrompterEngine } from './usePrompterEngine';
+export { usePrompterGestures } from './usePrompterGestures';
+export { usePrompterSettings, type SettingsScope } from './usePrompterSettings';
+export { SettingsSheet } from './SettingsSheet';
+export type { IndexedLine } from './lineIndex';
