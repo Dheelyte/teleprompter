@@ -284,5 +284,10 @@
     "itemLabel": "{{title}}, {{date}}, {{duration}}, {{size}}",
     "selectItem": "Select {{title}}",
     "recordedOn": "{{date}}"
+  },
+  "feedback": {
+    "button": "Send feedback",
+    "subject": "Teleprompter feedback",
+    "intro": "What happened, and what did you expect?"
   }
 }
