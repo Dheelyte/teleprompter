@@ -31,7 +31,8 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": true
     },
     "plugins": [
       "expo-router",
@@ -81,7 +82,8 @@
           }
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "./plugins/withBackupRules"
     ],
     "experiments": {
       "typedRoutes": true

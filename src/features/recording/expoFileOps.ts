@@ -2,6 +2,8 @@ import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { createVideoPlayer } from 'expo-video';
 
+import { excludeFromBackup } from '../../../modules/exclude-from-backup';
+
 import { sweepRecordings, type FileOps } from './files';
 
 /** Where in-progress takes are written (cache), before being moved into documents. */
@@ -43,11 +45,17 @@ export const expoFileOps: FileOps = {
   recordingsDir: () => recordingsDirectory().uri,
   ensureDir: (uri) => {
     const d = new Directory(uri);
-    if (!d.exists) d.create({ intermediates: true });
+    if (!d.exists) {
+      d.create({ intermediates: true });
+      // iOS: keep large videos out of iCloud backups (Android: plugins/withBackupRules.js).
+      excludeFromBackup(d.uri);
+    }
   },
   move: (from, to) => {
     const f = new File(from);
     f.moveSync(new File(to));
+    // The folder flag isn't inherited reliably by moved files, so mark each one too.
+    excludeFromBackup(f.uri);
     return f.uri;
   },
   exists: (uri) => new File(uri).exists,

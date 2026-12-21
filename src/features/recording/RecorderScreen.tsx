@@ -25,6 +25,7 @@ import { useDb } from '@/db';
 import { Button, MIN_TOUCH, spacing } from '@/ui';
 
 import { formatRemaining } from './budget';
+import { idFromUri } from './files';
 import { getCameraAdapter } from './camera/registry';
 import type { CameraHandle } from './camera/types';
 import { textAreaRect } from './layout';
@@ -168,12 +169,11 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
       <>
         <Stack.Screen options={{ headerShown: false }} />
         <ReviewPanel
-          fileUri={state.fileUri}
-          durationMs={state.durationMs}
+          recordingId={idFromUri(state.fileUri) ?? ''}
           notice={
             state.reason === 'interrupted'
               ? t('recorder.stoppedInterrupted')
-              : state.reason === 'storage_full'
+              : state.reason === 'storage_full' || state.reason === 'max_size'
                 ? t('recorder.stoppedStorage')
                 : null
           }

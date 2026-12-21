@@ -1,0 +1,66 @@
+# Stage 3b critical path: record → save to gallery → remove app copy → delete from Recordings.
+appId: com.placeholder.teleprompter
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+      microphone: allow
+      photos: unset
+- tapOn:
+    id: 'new-script'
+- inputText: 'A short take for the gallery test.'
+- tapOn:
+    id: 'record'
+- extendedWaitUntil:
+    visible:
+      id: 'record-button'
+    timeout: 10000
+- tapOn:
+    id: 'countdown-choice' # 3 → 5
+- tapOn:
+    id: 'countdown-choice' # 5 → 10
+- tapOn:
+    id: 'countdown-choice' # 10 → 0
+- tapOn:
+    id: 'record-button'
+- extendedWaitUntil:
+    visible: '● 0:0[2-9]'
+    timeout: 15000
+- tapOn:
+    id: 'record-button'
+- extendedWaitUntil:
+    visible:
+      id: 'review'
+    timeout: 15000
+# Photo access is asked only now.
+- tapOn:
+    id: 'save-to-gallery'
+- runFlow:
+    when:
+      visible: 'Allow'
+    commands:
+      - tapOn: 'Allow'
+- extendedWaitUntil:
+    visible:
+      id: 'remove-copy-offer'
+    timeout: 10000
+- tapOn:
+    id: 'remove-copy'
+- assertVisible: 'Only in gallery'
+- tapOn:
+    id: 'review-done'
+- back
+- tapOn:
+    id: 'open-recordings'
+- assertVisible:
+    id: 'recordings-total'
+- tapOn:
+    id: 'select-recordings'
+- tapOn:
+    text: 'Untitled.*|.*A short take.*'
+    optional: true
+- tapOn:
+    id: 'bulk-delete'
+- tapOn: 'Delete'
+- assertVisible: 'No recordings yet.*'
