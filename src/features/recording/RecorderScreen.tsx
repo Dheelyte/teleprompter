@@ -3,7 +3,7 @@ import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -12,13 +12,14 @@ import {
   offsetForWord,
   PrompterView,
   SettingsSheet,
+  SpeedPill,
   usePrompterEngine,
   usePrompterSettings,
   wordAtOffset,
   type IndexedLine,
 } from '@/features/prompter';
 import { ScrollModeToggle, useVoiceFollow, voiceAllowed, VoiceStatusBadge } from '@/features/voice';
-import { useScriptsRepository, formatDuration, type Script } from '@/features/scripts';
+import { useScriptsRepository, type Script } from '@/features/scripts';
 import {
   createSettingsRepository,
   DEFAULT_RECORDER,
@@ -26,7 +27,20 @@ import {
   type RecorderSettings,
 } from '@/features/settings';
 import { useDb } from '@/db';
-import { Button, MIN_TOUCH, Snackbar, spacing, type SnackbarMessage } from '@/ui';
+import {
+  AppText,
+  Button,
+  ForceDark,
+  Icon,
+  IconButton,
+  MIN_TOUCH,
+  Snackbar,
+  palette,
+  radius,
+  spacing,
+  typeScale,
+  type SnackbarMessage,
+} from '@/ui';
 
 import { formatRemaining } from './budget';
 import { idFromUri } from './files';
@@ -36,6 +50,14 @@ import { textAreaRect } from './layout';
 import { useLensSide } from './lensSide';
 import { isScrolling, canFlip } from './machine';
 import { PermissionGate } from './PermissionGate';
+import {
+  CountdownChip,
+  CountdownNumber,
+  OnAirGlow,
+  RecordButton,
+  Scrims,
+  TimerPill,
+} from './RecorderChrome';
 import { ReviewPanel } from './ReviewPanel';
 import { useRecorder } from './useRecorder';
 
@@ -61,14 +83,20 @@ export function RecorderScreen({ scriptId }: { scriptId: string }) {
   }, [db, scriptsRepo, scriptId]);
 
   if (script === undefined || recorder === null) return <View style={styles.black} />;
-  if (script === null) {
-    return (
-      <View style={[styles.black, styles.center]}>
-        <Text style={styles.white}>{t('prompter.notFound')}</Text>
-      </View>
-    );
-  }
-  return <Recorder script={script} recorder={recorder} />;
+  // Always dark: the recorder, its sheets and its review sit on the camera.
+  return (
+    <ForceDark>
+      {script === null ? (
+        <View style={[styles.black, styles.center]}>
+          <AppText variant="body" style={styles.centerText}>
+            {t('prompter.notFound')}
+          </AppText>
+        </View>
+      ) : (
+        <Recorder script={script} recorder={recorder} />
+      )}
+    </ForceDark>
+  );
 }
 
 function Recorder({ script, recorder }: { script: Script; recorder: RecorderSettings }) {
@@ -210,6 +238,13 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
 
   const recording = state.name === 'recording' || state.name === 'stopping';
   const remaining = rec.remainingMs === null ? null : formatRemaining(rec.remainingMs);
+  const ready = state.name === 'ready';
+  const showSpeed = mode === 'auto' && (ready || state.name === 'recording');
+  // Stack above the record button: speed pill, then the scroll-mode toggle.
+  const recordTop = insets.bottom + spacing.lg + RECORD_SIZE;
+  const speedBottom = recordTop + spacing.md;
+  const modeBottom = speedBottom + (showSpeed ? MIN_TOUCH + spacing.sm : 0);
+  const warningBottom = modeBottom + (voiceOffered && ready ? MIN_TOUCH + spacing.md : 0);
 
   return (
     <View style={styles.black}>
@@ -235,6 +270,8 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
         />
       ) : null}
 
+      <Scrims top={insets.top + 112} bottom={insets.bottom + 200} />
+
       {/* The script is a sibling over the camera view, never a child of it. */}
       {settings.loaded ? (
         <PrompterView
@@ -243,8 +280,9 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
           wpm={settings.reading.speedWpm}
           engine={engine}
           solidBackground={null}
-          textColor="#FFFFFF"
-          textShadow
+          textColor={palette.scriptWhite}
+          // The back-camera strip sits over a busier, brighter picture.
+          textShadow={profile === 'back'}
           style={[
             styles.area,
             { top: area.top, left: area.left, width: area.width, height: area.height },
@@ -255,20 +293,19 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
         />
       ) : null}
 
+      {state.name === 'recording' ? <OnAirGlow /> : null}
+
       {mode === 'voice' && recording ? (
         <View
-          style={[styles.voiceBadge, { top: insets.top + MIN_TOUCH + spacing.md }]}
+          style={[styles.centerRow, { top: insets.top + MIN_TOUCH + spacing.lg }]}
           pointerEvents="none"
         >
           <VoiceStatusBadge store={voice.status} />
         </View>
       ) : null}
 
-      {voiceOffered && state.name === 'ready' ? (
-        <View
-          style={[styles.voiceBadge, { bottom: insets.bottom + spacing.lg + 92 }]}
-          pointerEvents="box-none"
-        >
+      {voiceOffered && ready ? (
+        <View style={[styles.centerRow, { bottom: modeBottom }]} pointerEvents="box-none">
           <ScrollModeToggle
             value={mode}
             manualAvailable={false}
@@ -281,14 +318,24 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
         </View>
       ) : null}
 
+      {showSpeed ? (
+        <View style={[styles.centerRow, { bottom: speedBottom }]} pointerEvents="box-none">
+          <SpeedPill
+            wpm={settings.reading.speedWpm}
+            onChange={(wpm) => settings.updateReading({ speedWpm: wpm })}
+            onOpen={recording ? undefined : () => setSheet(true)}
+          />
+        </View>
+      ) : null}
+
       {profile === 'back' && !recording ? (
         <GestureDetector gesture={stripDrag}>
           <View
             style={[
               styles.handle,
               settings.layout.textAnchor === 'bottom'
-                ? { top: area.top - 28 }
-                : { top: area.top + area.height + 4 },
+                ? { top: area.top - HANDLE_HEIGHT }
+                : { top: area.top + area.height },
             ]}
             accessible
             accessibilityRole="adjustable"
@@ -301,35 +348,38 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
             }}
             accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
             onAccessibilityAction={(e) => setAnchor(e.nativeEvent.actionName === 'increment')}
+            testID="strip-handle"
           >
             <View style={styles.handleBar} />
           </View>
         </GestureDetector>
       ) : null}
 
-      {/* Top bar: close, timer, settings */}
+      {/* Top bar: close, timer or space left, display settings */}
       <View
         style={[
           styles.topBar,
           {
-            top: insets.top + spacing.xs,
-            left: insets.left + spacing.md,
-            right: insets.right + spacing.md,
+            top: insets.top + spacing.sm,
+            left: insets.left + spacing.lg,
+            right: insets.right + spacing.lg,
           },
         ]}
         pointerEvents="box-none"
       >
-        <Round
-          label="✕"
-          a11y={t('recorder.close')}
+        <IconButton
+          icon="close"
+          variant="camera"
+          label={t('recorder.close')}
           onPress={() => router.back()}
           disabled={recording}
           testID="recorder-close"
         />
         <View style={styles.timerBox} accessibilityLiveRegion="polite">
-          {recording ? <ElapsedTimer startedAt={startedAt} /> : null}
-          {remaining ? (
-            <Text style={styles.small}>
+          {recording ? (
+            <TimerPill startedAt={startedAt} />
+          ) : remaining ? (
+            <Text allowFontScaling={false} style={styles.small} testID="space-left">
               {remaining.unit === 'h'
                 ? t('recorder.remainingHours', {
                     value: remaining.value,
@@ -342,9 +392,10 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
             </Text>
           ) : null}
         </View>
-        <Round
-          label="⚙"
-          a11y={t('recorder.settings')}
+        <IconButton
+          icon="options-outline"
+          variant="camera"
+          label={t('recorder.settings')}
           onPress={() => setSheet(true)}
           disabled={recording}
           testID="recorder-settings"
@@ -352,10 +403,15 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
       </View>
 
       {rec.warnings.length > 0 && !recording && dismissedWarnings !== warningKey ? (
-        <View style={[styles.warning, { bottom: insets.bottom + 120 }]} accessibilityRole="alert">
-          <View style={styles.flex}>
+        <View
+          style={[styles.warning, { bottom: warningBottom }]}
+          accessibilityRole="alert"
+          testID="recorder-warning"
+        >
+          <Icon name="warning-outline" color={palette.tungsten} />
+          <View style={styles.warningTexts}>
             {rec.warnings.map((w) => (
-              <Text key={w} style={styles.warningText}>
+              <AppText key={w} variant="small" style={styles.onGlass}>
                 {t(
                   w === 'low_storage'
                     ? 'recorder.lowStorage'
@@ -363,29 +419,22 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
                       ? 'recorder.noStorage'
                       : 'recorder.lowBattery',
                 )}
-              </Text>
+              </AppText>
             ))}
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('common.dismiss')}
+          <IconButton
+            icon="close"
+            label={t('common.dismiss')}
             onPress={() => setDismissedWarnings(warningKey)}
-            style={styles.warningClose}
+            color={palette.scriptWhite}
             testID="recorder-warning-dismiss"
-          >
-            <Text style={styles.roundText}>✕</Text>
-          </Pressable>
+          />
         </View>
       ) : null}
 
       {state.name === 'countdown' ? (
-        <View style={styles.countdown} accessibilityLiveRegion="assertive">
-          <Text
-            style={styles.countdownText}
-            accessibilityLabel={t('recorder.countdown', { n: state.remaining })}
-          >
-            {state.remaining}
-          </Text>
+        <View style={styles.overlay} accessibilityLiveRegion="assertive">
+          <CountdownNumber key={state.remaining} n={state.remaining} />
           <Button
             label={t('recorder.cancelCountdown')}
             variant="secondary"
@@ -396,20 +445,24 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
       ) : null}
 
       {state.name === 'error' ? (
-        <View
-          style={[styles.countdown, { backgroundColor: 'rgba(0,0,0,0.8)' }]}
-          accessibilityRole="alert"
-        >
-          <Text style={[styles.white, styles.errorTitle]}>{t('recorder.errorTitle')}</Text>
-          <Text style={styles.white}>{t(`recorder.error_${state.code}`)}</Text>
-          {state.retryable ? (
-            <Button
-              label={t('common.retry')}
-              onPress={() => rec.dispatch({ type: 'RETRY' })}
-              testID="recorder-retry"
-            />
-          ) : null}
-          <Button label={t('recorder.back')} variant="secondary" onPress={() => router.back()} />
+        <View style={[styles.overlay, styles.errorBg]} accessibilityRole="alert">
+          <Icon name="alert-circle-outline" color={palette.scriptWhite} size={40} />
+          <AppText variant="sectionTitle" style={styles.centerText}>
+            {t('recorder.errorTitle')}
+          </AppText>
+          <AppText variant="body" tone="muted" style={styles.centerText}>
+            {t(`recorder.error_${state.code}`)}
+          </AppText>
+          <View style={styles.errorButtons}>
+            {state.retryable ? (
+              <Button
+                label={t('common.retry')}
+                onPress={() => rec.dispatch({ type: 'RETRY' })}
+                testID="recorder-retry"
+              />
+            ) : null}
+            <Button label={t('recorder.back')} variant="secondary" onPress={() => router.back()} />
+          </View>
         </View>
       ) : null}
 
@@ -419,65 +472,59 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
           style={[styles.bottomBar, { bottom: insets.bottom + spacing.lg }]}
           pointerEvents="box-none"
         >
-          <Round
-            label={effectiveCountdown === 0 ? '0s' : `${effectiveCountdown}s`}
-            a11y={
-              effectiveCountdown === 0
-                ? t('recorder.countdownOff')
-                : t('recorder.countdownSec', { n: effectiveCountdown })
-            }
-            onPress={() => {
-              const i = COUNTDOWN_OPTIONS.indexOf(
-                effectiveCountdown as (typeof COUNTDOWN_OPTIONS)[number],
-              );
-              const next = COUNTDOWN_OPTIONS[(i + 1) % COUNTDOWN_OPTIONS.length] ?? 3;
-              setCountdownSec(next);
-              settings.updateReading({ countdownSec: next });
-            }}
-            disabled={state.name !== 'ready'}
-            testID="countdown-choice"
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={recording ? t('recorder.stop') : t('recorder.record')}
-            accessibilityState={{
-              disabled: state.name === 'stopping' || (state.name === 'ready' && !state.cameraReady),
-            }}
+          <View style={styles.side}>
+            {recording ? null : (
+              <CountdownChip
+                seconds={effectiveCountdown}
+                disabled={!ready}
+                onPress={() => {
+                  const i = COUNTDOWN_OPTIONS.indexOf(
+                    effectiveCountdown as (typeof COUNTDOWN_OPTIONS)[number],
+                  );
+                  const next = COUNTDOWN_OPTIONS[(i + 1) % COUNTDOWN_OPTIONS.length] ?? 3;
+                  setCountdownSec(next);
+                  settings.updateReading({ countdownSec: next });
+                }}
+              />
+            )}
+          </View>
+          <RecordButton
+            recording={recording}
+            label={recording ? t('recorder.stop') : t('recorder.record')}
             disabled={
               state.name === 'stopping' ||
-              (state.name === 'ready' && !state.cameraReady) ||
+              (ready && !state.cameraReady) ||
               state.name === 'countdown'
             }
+            dimmed={ready && !state.cameraReady}
             onPress={() => (recording ? rec.stop('user') : rec.start())}
-            style={[
-              styles.recordOuter,
-              { opacity: state.name === 'ready' && !state.cameraReady ? 0.5 : 1 },
-            ]}
-            testID="record-button"
-          >
-            <View style={recording ? styles.stopInner : styles.recordInner} />
-          </Pressable>
-          <Round
-            label="⟲"
-            a11y={canFlip(state) ? t('recorder.flip') : t('recorder.flipDisabled')}
-            onPress={() => rec.dispatch({ type: 'FLIP' })}
-            disabled={!canFlip(state)}
-            testID="flip-camera"
           />
+          <View style={styles.side}>
+            {recording ? null : (
+              <IconButton
+                icon="camera-reverse-outline"
+                variant="camera"
+                label={canFlip(state) ? t('recorder.flip') : t('recorder.flipDisabled')}
+                onPress={() => rec.dispatch({ type: 'FLIP' })}
+                disabled={!canFlip(state)}
+                testID="flip-camera"
+              />
+            )}
+          </View>
         </View>
       ) : null}
 
-      {state.name === 'stopping' ? (
-        <Text style={[styles.white, styles.status, { bottom: insets.bottom + 100 }]}>
-          {t('recorder.stopping')}
-        </Text>
-      ) : state.name === 'recording' && state.startedAt === null ? (
-        <Text style={[styles.white, styles.status, { bottom: insets.bottom + 100 }]}>
-          {t('recorder.starting')}
+      {state.name === 'stopping' || (state.name === 'recording' && state.startedAt === null) ? (
+        <Text
+          allowFontScaling={false}
+          style={[styles.status, { bottom: recordTop + spacing.md }]}
+          accessibilityLiveRegion="polite"
+        >
+          {state.name === 'stopping' ? t('recorder.stopping') : t('recorder.starting')}
         </Text>
       ) : null}
 
-      <Snackbar message={snack} onDismiss={dismissSnack} />
+      <Snackbar message={snack} onDismiss={dismissSnack} bottomOffset={recordTop} />
       {sheet ? (
         <SettingsSheet
           profile={profile}
@@ -494,138 +541,70 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
   );
 }
 
-/** Re-renders itself twice a second; the rest of the recorder doesn't. */
-function ElapsedTimer({ startedAt }: { startedAt: number | null }) {
-  const { t } = useTranslation();
-  const [elapsedMs, setElapsedMs] = useState(0);
-  useEffect(() => {
-    if (startedAt === null) return;
-    const id = setInterval(() => setElapsedMs(Date.now() - startedAt), 500);
-    return () => clearInterval(id);
-  }, [startedAt]);
-  const time = formatDuration(startedAt === null ? 0 : elapsedMs);
-  return (
-    <Text style={styles.timer} accessibilityLabel={t('recorder.elapsed', { time })}>
-      ● {time}
-    </Text>
-  );
-}
-
-function Round({
-  label,
-  a11y,
-  onPress,
-  disabled,
-  testID,
-}: {
-  label: string;
-  a11y: string;
-  onPress: () => void;
-  disabled?: boolean;
-  testID?: string;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      testID={testID}
-      style={({ pressed }) => [styles.round, { opacity: disabled ? 0.35 : pressed ? 0.7 : 1 }]}
-    >
-      <Text style={styles.roundText}>{label}</Text>
-    </Pressable>
-  );
-}
+const RECORD_SIZE = 76;
+const HANDLE_HEIGHT = 32;
 
 const styles = StyleSheet.create({
-  black: { flex: 1, backgroundColor: '#000' },
-  center: { alignItems: 'center', justifyContent: 'center' },
-  white: { color: '#FFFFFF', textAlign: 'center' },
+  black: { flex: 1, backgroundColor: palette.glassBlack },
+  center: { alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xl },
+  centerText: { textAlign: 'center' },
+  onGlass: { color: palette.scriptWhite },
   area: { position: 'absolute' },
+  centerRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   handle: {
     position: 'absolute',
     alignSelf: 'center',
     width: 96,
-    height: MIN_TOUCH / 2 + 8,
+    height: HANDLE_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  handleBar: { width: 48, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.8)' },
+  handleBar: { width: 44, height: 5, borderRadius: 3, backgroundColor: 'rgba(244,239,230,0.85)' },
   topBar: {
     position: 'absolute',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.md,
   },
-  timerBox: { alignItems: 'center' },
-  timer: { color: '#FF5252', fontWeight: '700', fontVariant: ['tabular-nums'], fontSize: 16 },
-  small: { color: '#FFFFFF', fontSize: 12, opacity: 0.9 },
+  timerBox: { flex: 1, alignItems: 'center' },
+  small: { ...typeScale.small, color: palette.scriptWhite, textAlign: 'center', opacity: 0.9 },
   bottomBar: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    left: spacing.lg,
+    right: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-evenly',
+    justifyContent: 'space-between',
   },
-  round: {
-    minWidth: MIN_TOUCH,
-    height: MIN_TOUCH,
-    paddingHorizontal: spacing.sm,
-    borderRadius: MIN_TOUCH / 2,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  roundText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
-  recordOuter: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    borderWidth: 4,
-    borderColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  recordInner: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#E53935' },
-  stopInner: { width: 30, height: 30, borderRadius: 6, backgroundColor: '#E53935' },
-  countdown: {
+  side: { width: 96, alignItems: 'center' },
+  overlay: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.lg,
     padding: spacing.xl,
   },
-  countdownText: {
-    color: '#FFFFFF',
-    fontSize: 120,
-    fontWeight: '800',
-    textShadowColor: '#000',
-    textShadowRadius: 12,
-  },
-  errorTitle: { fontSize: 22, fontWeight: '700' },
+  errorBg: { backgroundColor: 'rgba(20,25,51,0.92)' },
+  errorButtons: { gap: spacing.sm, alignSelf: 'stretch', paddingHorizontal: spacing.xl },
   warning: {
     position: 'absolute',
-    left: spacing.lg,
-    right: spacing.lg,
-    backgroundColor: 'rgba(183,28,28,0.9)',
-    borderRadius: 10,
-    padding: spacing.md,
-    paddingRight: spacing.xs,
+    left: spacing.edge,
+    right: spacing.edge,
+    backgroundColor: palette.raisedIndigo,
+    borderRadius: radius.group,
+    paddingLeft: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: spacing.md,
   },
-  warningText: { color: '#FFFFFF', fontWeight: '600' },
-  warningClose: {
-    minWidth: MIN_TOUCH,
-    minHeight: MIN_TOUCH,
-    alignItems: 'center',
-    justifyContent: 'center',
+  warningTexts: { flex: 1, gap: spacing.xs, paddingVertical: spacing.md },
+  status: {
+    ...typeScale.button,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    textAlign: 'center',
+    color: palette.scriptWhite,
   },
-  flex: { flex: 1, gap: spacing.xs },
-  voiceBadge: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  status: { position: 'absolute', left: 0, right: 0, fontWeight: '600' },
 });

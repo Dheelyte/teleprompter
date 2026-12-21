@@ -1,18 +1,24 @@
-import { Stack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, StyleSheet, View } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { analytics } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
 import {
-  Button,
-  MIN_TOUCH,
+  ActionList,
+  AppText,
+  BottomSheet,
+  EmptyState,
+  Fab,
+  IconButton,
+  LargeTitle,
+  SearchField,
   Snackbar,
-  fontSize,
-  radius,
+  TabHeader,
   spacing,
+  useLargeTitle,
   useTheme,
   type SnackbarMessage,
 } from '@/ui';
@@ -24,23 +30,34 @@ import type { ScriptSummary } from '../repository';
 import { ScriptListItem } from './ScriptListItem';
 
 let snackId = 0;
+const NO_COUNTS: ReadonlyMap<string, number> = new Map();
+/** Space kept below the list and snackbar for the floating New script button. */
+const FAB_CLEARANCE = 84;
 
-export function LibraryScreen({ labLink }: { labLink?: React.ReactNode }) {
+export function LibraryScreen({
+  recordingCounts = NO_COUNTS,
+}: {
+  recordingCounts?: ReadonlyMap<string, number>;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const repo = useScriptsRepository();
+  const { y, onScroll } = useLargeTitle();
   const [query, setQuery] = useState('');
   const { items } = useScriptList(query);
   const [snack, setSnack] = useState<SnackbarMessage | null>(null);
+  const [sheet, setSheet] = useState<'new' | 'menu' | null>(null);
   const dismissSnack = useCallback(() => setSnack(null), []);
+  const closeSheet = useCallback(() => setSheet(null), []);
 
   const open = useCallback(
     (id: string) => router.push({ pathname: '/script/[id]', params: { id } }),
     [router],
   );
 
+  // New scripts start with an empty title (the editor shows "Untitled script"),
+  // so one left empty is discarded when the editor closes.
   const createAndOpen = useCallback(
     async (title: string, body = '') => {
       const s = await repo.create({ title, body });
@@ -54,7 +71,8 @@ export function LibraryScreen({ labLink }: { labLink?: React.ReactNode }) {
   const onDuplicate = useCallback(
     async (item: ScriptSummary) => {
       const titles = (await repo.list()).map((s) => s.title);
-      await repo.duplicate(item.id, copyTitle(item.title, titles, t('library.copyWord')));
+      const base = item.title.trim() || t('library.untitled');
+      await repo.duplicate(item.id, copyTitle(base, titles, t('library.copyWord')));
       notifyScriptsChanged();
       setSnack({ id: ++snackId, text: t('library.duplicated') });
     },
@@ -67,7 +85,7 @@ export function LibraryScreen({ labLink }: { labLink?: React.ReactNode }) {
       notifyScriptsChanged();
       setSnack({
         id: ++snackId,
-        text: t('library.deleted', { title: item.title }),
+        text: t('library.deleted', { title: item.title.trim() || t('library.untitled') }),
         actionLabel: t('common.undo'),
         onAction: () => {
           void repo.restore(item.id).then(notifyScriptsChanged);
@@ -81,7 +99,7 @@ export function LibraryScreen({ labLink }: { labLink?: React.ReactNode }) {
     try {
       const picked = await pickTextFile();
       if (!picked) return;
-      await createAndOpen(titleFromFileName(picked.name, t('library.untitled')), picked.text);
+      await createAndOpen(titleFromFileName(picked.name, ''), picked.text);
     } catch {
       logger.warn('import_failed');
       Alert.alert(t('library.importFailed'));
@@ -94,7 +112,7 @@ export function LibraryScreen({ labLink }: { labLink?: React.ReactNode }) {
       setSnack({ id: ++snackId, text: t('library.clipboardEmpty') });
       return;
     }
-    await createAndOpen(t('library.untitled'), text);
+    await createAndOpen('', text);
   }, [createAndOpen, t]);
 
   const onExportAll = useCallback(async () => {
@@ -107,141 +125,183 @@ export function LibraryScreen({ labLink }: { labLink?: React.ReactNode }) {
     if (!ok) setSnack({ id: ++snackId, text: t('library.shareUnavailable') });
   }, [repo, t]);
 
-  const empty = items !== null && items.length === 0;
+  const noScripts = items !== null && items.length === 0 && !query;
 
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{ title: t('library.title') }} />
-      <View style={styles.header}>
-        <TextInput
-          testID="search-input"
-          accessibilityLabel={t('library.searchLabel')}
-          placeholder={t('library.searchPlaceholder')}
-          placeholderTextColor={colors.textMuted}
-          value={query}
-          onChangeText={setQuery}
-          clearButtonMode="while-editing"
-          autoCorrect={false}
-          style={[
-            styles.search,
-            { backgroundColor: colors.surface, color: colors.text, borderColor: colors.border },
-          ]}
-        />
-        <View style={styles.buttons}>
-          <Button
-            testID="new-script"
-            label={t('library.newScript')}
-            accessibilityHint={t('library.newScriptHint')}
-            onPress={() => void createAndOpen(t('library.untitled'))}
+    <View style={[styles.flex, { backgroundColor: colors.bg }]}>
+      <TabHeader
+        title={t('library.title')}
+        y={y}
+        right={
+          <IconButton
+            icon="ellipsis-horizontal"
+            label={t('common.more')}
+            onPress={() => setSheet('menu')}
+            testID="library-menu"
           />
-          <Button
-            testID="paste-new"
-            label={t('library.pasteNew')}
-            variant="secondary"
-            onPress={() => void onPasteNew()}
+        }
+      />
+      <Animated.FlatList
+        testID="script-list"
+        data={items ?? []}
+        keyExtractor={(s) => s.id}
+        renderItem={({ item }) => (
+          <ScriptListItem
+            item={item}
+            recordingCount={recordingCounts.get(item.id) ?? 0}
+            onOpen={open}
+            onDuplicate={onDuplicate}
+            onDelete={onDelete}
           />
-          <Button
-            testID="import-txt"
-            label={t('library.importTxt')}
-            variant="secondary"
-            onPress={() => void onImport()}
-          />
-        </View>
-      </View>
+        )}
+        itemLayoutAnimation={LinearTransition.duration(200)}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <LargeTitle title={t('library.title')} />
+            {noScripts ? null : (
+              <SearchField
+                testID="search-input"
+                value={query}
+                onChangeText={setQuery}
+                placeholder={t('library.searchPlaceholder')}
+                accessibilityLabel={t('library.searchLabel')}
+                clearLabel={t('library.clearSearch')}
+              />
+            )}
+          </View>
+        }
+        ItemSeparatorComponent={Separator}
+        ListEmptyComponent={
+          items === null ? undefined : query ? (
+            <AppText variant="body" tone="muted" style={styles.noResults}>
+              {t('library.noResults', { query })}
+            </AppText>
+          ) : (
+            <EmptyState
+              icon="document-text-outline"
+              text={t('library.emptyLine')}
+              testID="library-empty"
+            />
+          )
+        }
+        contentContainerStyle={styles.content}
+        initialNumToRender={10}
+        maxToRenderPerBatch={12}
+        windowSize={11}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      />
 
-      {empty && !query ? (
-        <View style={styles.empty}>
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>{t('library.emptyTitle')}</Text>
-          <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
-            {t('library.emptyBody')}
-          </Text>
-          <Button
-            testID="add-sample"
-            label={t('library.addSample')}
-            variant="secondary"
-            onPress={() => void createAndOpen(t('sample.title'), t('sample.body'))}
-          />
-        </View>
-      ) : (
-        <FlatList
-          testID="script-list"
-          data={items ?? []}
-          keyExtractor={(s) => s.id}
-          renderItem={({ item }) => (
-            <ScriptListItem
-              item={item}
-              onOpen={open}
-              onDuplicate={onDuplicate}
-              onDelete={onDelete}
+      <Fab
+        label={t('library.newScript')}
+        onPress={() => setSheet('new')}
+        testID="new-script"
+        style={styles.fab}
+      />
+      <Snackbar
+        message={snack}
+        onDismiss={dismissSnack}
+        bottomOffset={FAB_CLEARANCE - spacing.lg}
+      />
+
+      {sheet === 'new' ? (
+        <BottomSheet
+          title={t('library.newSheetTitle')}
+          onClose={closeSheet}
+          closeLabel={t('common.close')}
+          testID="new-script-sheet"
+        >
+          {(close) => (
+            <ActionList
+              items={[
+                {
+                  key: 'blank',
+                  icon: 'create-outline',
+                  label: t('library.blank'),
+                  description: t('library.blankDesc'),
+                  testID: 'new-blank',
+                  onPress: () => {
+                    close();
+                    void createAndOpen('');
+                  },
+                },
+                {
+                  key: 'paste',
+                  icon: 'clipboard-outline',
+                  label: t('library.paste'),
+                  description: t('library.pasteDesc'),
+                  testID: 'new-paste',
+                  onPress: () => {
+                    close();
+                    void onPasteNew();
+                  },
+                },
+                {
+                  key: 'import',
+                  icon: 'document-attach-outline',
+                  label: t('library.import'),
+                  description: t('library.importDesc'),
+                  testID: 'new-import',
+                  onPress: () => {
+                    close();
+                    void onImport();
+                  },
+                },
+              ]}
             />
           )}
-          ListEmptyComponent={
-            query ? (
-              <Text style={[styles.noResults, { color: colors.textMuted }]}>
-                {t('library.noResults', { query })}
-              </Text>
-            ) : undefined
-          }
-          initialNumToRender={15}
-          maxToRenderPerBatch={20}
-          windowSize={11}
-          removeClippedSubviews
-          keyboardShouldPersistTaps="handled"
-        />
-      )}
+        </BottomSheet>
+      ) : null}
 
-      <View
-        style={[
-          styles.footer,
-          { paddingBottom: insets.bottom + spacing.sm, borderColor: colors.border },
-        ]}
-      >
-        <Button
-          testID="recently-deleted"
-          label={t('library.recentlyDeleted')}
-          variant="secondary"
-          onPress={() => router.push('/deleted')}
-        />
-        <Button
-          testID="export-all"
-          label={t('library.exportAll')}
-          variant="secondary"
-          onPress={() => void onExportAll()}
-        />
-        {labLink}
-      </View>
-      <Snackbar message={snack} onDismiss={dismissSnack} />
+      {sheet === 'menu' ? (
+        <BottomSheet
+          onClose={closeSheet}
+          closeLabel={t('common.close')}
+          testID="library-menu-sheet"
+        >
+          {(close) => (
+            <ActionList
+              items={[
+                {
+                  key: 'deleted',
+                  icon: 'trash-outline',
+                  label: t('library.recentlyDeleted'),
+                  testID: 'recently-deleted',
+                  onPress: () => {
+                    close();
+                    router.push('/deleted');
+                  },
+                },
+                {
+                  key: 'export',
+                  icon: 'share-outline',
+                  label: t('library.exportAll'),
+                  testID: 'export-all',
+                  onPress: () => {
+                    close();
+                    void onExportAll();
+                  },
+                },
+              ]}
+            />
+          )}
+        </BottomSheet>
+      ) : null}
     </View>
   );
 }
 
+function Separator() {
+  return <View style={styles.sep} />;
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { padding: spacing.lg, gap: spacing.md },
-  search: {
-    minHeight: MIN_TOUCH,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: spacing.md,
-    fontSize: fontSize.md,
-  },
-  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    gap: spacing.md,
-  },
-  emptyTitle: { fontSize: fontSize.lg, fontWeight: '700' },
-  emptyBody: { fontSize: fontSize.md, textAlign: 'center' },
-  noResults: { padding: spacing.xl, textAlign: 'center' },
-  footer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
+  header: { gap: spacing.md, marginBottom: spacing.lg },
+  content: { paddingHorizontal: spacing.edge, paddingBottom: FAB_CLEARANCE + spacing.lg },
+  sep: { height: spacing.md },
+  noResults: { paddingVertical: spacing.xl, textAlign: 'center' },
+  fab: { position: 'absolute', right: spacing.edge, bottom: spacing.lg },
 });

@@ -1,5 +1,29 @@
 [
   {
+    "name": "Atkinson Hyperlegible Next (font)",
+    "version": "2.001",
+    "license": "OFL-1.1",
+    "url": "https://github.com/googlefonts/atkinson-hyperlegible-next"
+  },
+  {
+    "name": "Barlow Condensed (font)",
+    "version": "1.408",
+    "license": "OFL-1.1",
+    "url": "https://github.com/jpt/barlow"
+  },
+  {
+    "name": "@expo/vector-icons",
+    "version": "15.1.1",
+    "license": "MIT",
+    "url": "https://expo.github.io/vector-icons"
+  },
+  {
+    "name": "@react-native-masked-view/masked-view",
+    "version": "0.3.2",
+    "license": "MIT",
+    "url": "https://github.com/react-native-masked-view/masked-view#readme"
+  },
+  {
     "name": "@sentry/react-native",
     "version": "8.28.1",
     "license": "MIT",
@@ -72,6 +96,12 @@
     "url": "https://docs.expo.dev/versions/latest/sdk/filesystem/"
   },
   {
+    "name": "expo-font",
+    "version": "58.0.12",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/font/"
+  },
+  {
     "name": "expo-haptics",
     "version": "58.0.8",
     "license": "MIT",
@@ -142,6 +172,12 @@
     "version": "58.0.6",
     "license": "MIT",
     "url": "https://docs.expo.dev/versions/latest/sdk/status-bar/"
+  },
+  {
+    "name": "expo-updates",
+    "version": "58.0.24",
+    "license": "MIT",
+    "url": "https://docs.expo.dev/versions/latest/sdk/updates/"
   },
   {
     "name": "expo-video",

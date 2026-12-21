@@ -1,16 +1,36 @@
 import { Stack, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatDuration } from '@/lib/text';
-import { Button, MIN_TOUCH, Snackbar, spacing, useTheme, type SnackbarMessage } from '@/ui';
+import {
+  AppText,
+  Button,
+  Chip,
+  EmptyState,
+  Icon,
+  LargeTitle,
+  PressableScale,
+  Snackbar,
+  TabHeader,
+  radius,
+  spacing,
+  useLargeTitle,
+  useTheme,
+  type SnackbarMessage,
+} from '@/ui';
 
 import { useRecordings, useTakeActions } from './hooks';
 import type { RecordingWithScript } from './repository';
 import { formatBytes } from './takeActions';
 
+/**
+ * All recordings (the Recordings tab), or one script's recordings when
+ * `scriptId` is given (stacked above the editor).
+ */
 export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -18,9 +38,12 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
   const insets = useSafeAreaInsets();
   const { items, totalBytes } = useRecordings(scriptId);
   const actions = useTakeActions();
+  const { y, onScroll } = useLargeTitle();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [snack, setSnack] = useState<SnackbarMessage | null>(null);
+  const dismissSnack = useCallback(() => setSnack(null), []);
+  const isTab = !scriptId;
 
   const toggle = useCallback((id: string) => {
     setSelected((prev) => {
@@ -31,10 +54,16 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
     });
   }, []);
 
-  const dateFmt = new Intl.DateTimeFormat(i18n.language, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  const dateFmt = useMemo(
+    () => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }),
+    [i18n.language],
+  );
+  const withFiles = (items ?? []).filter((r) => r.fileUri !== null).length;
+
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelected(new Set());
+  };
 
   const onBulkDelete = () => {
     const ids = [...selected];
@@ -46,8 +75,7 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
         style: 'destructive',
         onPress: () =>
           void actions.removeMany(ids).then((n) => {
-            setSelected(new Set());
-            setSelecting(false);
+            stopSelecting();
             setSnack({ id: Date.now(), text: t('recordings.deleted', { count: n }) });
           }),
       },
@@ -61,13 +89,19 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
         : item.scriptTitle || t('recordings.untitled');
     const date = dateFmt.format(new Date(item.createdAt));
     const duration = item.durationMs !== null ? formatDuration(item.durationMs) : '–';
-    const size = item.fileUri ? formatBytes(item.sizeBytes ?? 0) : t('review.appCopyRemoved');
+    const size = item.fileUri ? formatBytes(item.sizeBytes ?? 0) : t('recordings.onlyInGallery');
+    const details = t('recordings.itemDetails', { duration, size, date });
     const isSel = selected.has(item.id);
+    const where = item.galleryAssetId
+      ? item.fileUri
+        ? t('recordings.inGallery')
+        : t('recordings.onlyInGallery')
+      : t('recordings.notInGallery');
     return (
-      <Pressable
+      <PressableScale
         accessibilityRole={selecting ? 'checkbox' : 'button'}
         accessibilityState={selecting ? { checked: isSel } : undefined}
-        accessibilityLabel={t('recordings.itemLabel', { title, date, duration, size })}
+        accessibilityLabel={`${t('recordings.itemLabel', { title, date, duration, size })}. ${where}`}
         onPress={() =>
           selecting
             ? toggle(item.id)
@@ -77,138 +111,163 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
           setSelecting(true);
           toggle(item.id);
         }}
-        style={({ pressed }) => [
-          styles.item,
-          {
-            borderColor: colors.border,
-            backgroundColor: isSel ? colors.surface : pressed ? colors.surface : colors.background,
-          },
-        ]}
+        style={[styles.item, { backgroundColor: isSel ? colors.surfaceHigh : colors.surface }]}
         testID={`recording-${item.id}`}
       >
-        {selecting ? (
-          <Text style={[styles.check, { color: colors.primary }]}>{isSel ? '☑' : '☐'}</Text>
-        ) : null}
-        <View style={styles.itemBody}>
-          <Text style={[styles.itemTitle, { color: colors.text }]} numberOfLines={1}>
-            {scriptId ? date : title}
-          </Text>
-          <Text style={[styles.itemMeta, { color: colors.textMuted }]}>
-            {scriptId ? '' : `${date} · `}
-            {duration} · {size}
-            {item.galleryAssetId ? ` · ${t('review.inGallery')}` : ''}
-          </Text>
+        <View style={[styles.tile, { backgroundColor: colors.surfaceHigh }]}>
+          <Icon
+            name={selecting ? (isSel ? 'checkmark-circle' : 'ellipse-outline') : 'videocam-outline'}
+            color={selecting && isSel ? colors.accentText : colors.textMuted}
+          />
         </View>
-      </Pressable>
+        <View style={styles.itemBody}>
+          <AppText variant="bodyMedium" content={scriptId ? date : title} numberOfLines={1} />
+          <AppText variant="small" tone="muted">
+            {scriptId ? t('recordings.itemDetailsShort', { duration, size }) : details}
+          </AppText>
+          <View style={styles.where}>
+            <Icon
+              name={item.galleryAssetId ? 'images-outline' : 'phone-portrait-outline'}
+              size={14}
+              color={colors.textMuted}
+            />
+            <AppText variant="small" tone="muted">
+              {where}
+            </AppText>
+          </View>
+        </View>
+      </PressableScale>
     );
   };
 
+  const summary =
+    items && items.length > 0 ? (
+      <View style={[styles.summary, { backgroundColor: colors.surface }]}>
+        <AppText variant="bodyMedium" style={styles.flex} testID="recordings-total">
+          {t('recordings.summary', { count: withFiles, size: formatBytes(totalBytes) })}
+        </AppText>
+        {selecting ? null : (
+          <Button
+            label={t('recordings.freeUp')}
+            variant="quiet"
+            onPress={() => setSelecting(true)}
+            testID="select-recordings"
+          />
+        )}
+      </View>
+    ) : null;
+
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <Stack.Screen
-        options={{ title: scriptId ? t('recordings.scriptTitle') : t('recordings.title') }}
-      />
-      <FlatList
+    <View style={[styles.flex, { backgroundColor: colors.bg }]}>
+      {isTab ? (
+        <TabHeader title={t('recordings.title')} y={y} />
+      ) : (
+        <Stack.Screen options={{ title: t('recordings.scriptTitle') }} />
+      )}
+      <Animated.FlatList
         data={items ?? []}
         keyExtractor={(r) => r.id}
         renderItem={renderItem}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        ItemSeparatorComponent={Separator}
         ListHeaderComponent={
-          <View style={styles.header}>
-            <Text style={[styles.total, { color: colors.text }]} testID="recordings-total">
-              {t('recordings.total', { size: formatBytes(totalBytes) })}
-            </Text>
+          <View>
+            {isTab ? <LargeTitle title={t('recordings.title')} /> : null}
+            {summary}
           </View>
         }
         ListEmptyComponent={
           items ? (
-            <Text style={[styles.empty, { color: colors.textMuted }]}>{t('recordings.empty')}</Text>
+            <EmptyState
+              icon="videocam-outline"
+              text={t('recordings.empty')}
+              testID="recordings-empty"
+            />
           ) : undefined
         }
-        contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: (isTab ? 0 : insets.bottom) + (selecting ? 96 : spacing.xl) },
+        ]}
       />
-      {items && items.length > 0 ? (
+      {selecting ? (
         <View
           style={[
             styles.footer,
             {
-              paddingBottom: insets.bottom + spacing.sm,
-              borderColor: colors.border,
-              backgroundColor: colors.background,
+              paddingBottom: (isTab ? 0 : insets.bottom) + spacing.sm,
+              backgroundColor: colors.bg,
+              borderTopColor: colors.hairline,
             },
           ]}
         >
-          {selecting ? (
-            <>
-              <Button
-                label={t('recordings.cancelSelect')}
-                variant="secondary"
-                onPress={() => {
-                  setSelecting(false);
-                  setSelected(new Set());
-                }}
-              />
-              <Button
-                label={`${t('recordings.deleteSelected')} (${selected.size})`}
-                variant="danger"
-                disabled={selected.size === 0}
-                onPress={onBulkDelete}
-                testID="bulk-delete"
-              />
-            </>
-          ) : (
-            <Button
-              label={t('recordings.select')}
-              variant="secondary"
-              onPress={() => setSelecting(true)}
-              testID="select-recordings"
-            />
-          )}
+          <Button label={t('recordings.cancelSelect')} variant="quiet" onPress={stopSelecting} />
+          <Button
+            label={`${t('recordings.deleteSelected')} (${selected.size})`}
+            variant="destructive"
+            disabled={selected.size === 0}
+            onPress={onBulkDelete}
+            testID="bulk-delete"
+          />
         </View>
       ) : null}
-      <Snackbar message={snack} onDismiss={() => setSnack(null)} />
+      <Snackbar message={snack} onDismiss={dismissSnack} />
     </View>
   );
 }
 
-/** Link shown in the editor: "3 recordings". Hidden when there are none. */
-export function ScriptRecordingsLink({ scriptId }: { scriptId: string }) {
+function Separator() {
+  return <View style={styles.sep} />;
+}
+
+/** Chip in the editor: "3 recordings". Hidden when there are none. */
+export function ScriptRecordingsChip({ scriptId }: { scriptId: string }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const router = useRouter();
   const { items } = useRecordings(scriptId);
   if (!items || items.length === 0) return null;
   return (
-    <Pressable
-      accessibilityRole="link"
-      onPress={() => router.push({ pathname: '/recordings', params: { scriptId } })}
-      style={styles.link}
+    <Chip
+      icon="videocam-outline"
+      label={t('recordings.openCount', { count: items.length })}
+      onPress={() => router.push({ pathname: '/script-recordings/[id]', params: { id: scriptId } })}
       testID="script-recordings"
-    >
-      <Text style={{ color: colors.primary, fontWeight: '600' }}>
-        {t('recordings.openCount', { count: items.length })}
-      </Text>
-    </Pressable>
+    />
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { padding: spacing.lg, gap: spacing.md },
-  total: { fontSize: 16, fontWeight: '600' },
+  content: { paddingHorizontal: spacing.edge },
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.group,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.xs,
+    paddingVertical: spacing.xs,
+    marginBottom: spacing.group,
+  },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    minHeight: 64,
+    borderRadius: radius.group,
+    padding: spacing.md,
     gap: spacing.md,
+    minHeight: 72,
   },
-  check: { fontSize: 22 },
+  tile: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.input,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   itemBody: { flex: 1, gap: 2 },
-  itemTitle: { fontSize: 17, fontWeight: '600' },
-  itemMeta: { fontSize: 14 },
-  empty: { textAlign: 'center', padding: spacing.xl },
+  where: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  sep: { height: spacing.sm },
   footer: {
     position: 'absolute',
     left: 0,
@@ -216,9 +275,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     flexDirection: 'row',
     gap: spacing.sm,
-    padding: spacing.md,
+    paddingHorizontal: spacing.edge,
+    paddingTop: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
   },
-  link: { minHeight: MIN_TOUCH, justifyContent: 'center' },
 });

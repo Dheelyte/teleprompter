@@ -1,4 +1,5 @@
 import {
+  approxReadTime,
   buildSearchText,
   cleanImportedText,
   countWords,
@@ -123,5 +124,16 @@ describe('isRtl', () => {
     expect(isRtl('  123 שלום')).toBe(true);
     expect(isRtl('Hello مرحبا')).toBe(false);
     expect(isRtl('123')).toBe(false);
+  });
+});
+
+describe('approxReadTime', () => {
+  it('rounds seconds to 5 under a minute, minutes above', () => {
+    expect(approxReadTime(35_000)).toEqual({ unit: 'seconds', count: 35 });
+    expect(approxReadTime(1_000)).toEqual({ unit: 'seconds', count: 5 });
+    expect(approxReadTime(33_000)).toEqual({ unit: 'seconds', count: 35 });
+    expect(approxReadTime(58_000)).toEqual({ unit: 'minutes', count: 1 });
+    expect(approxReadTime(4 * 60_000 + 20_000)).toEqual({ unit: 'minutes', count: 4 });
+    expect(approxReadTime(4 * 60_000 + 40_000)).toEqual({ unit: 'minutes', count: 5 });
   });
 });

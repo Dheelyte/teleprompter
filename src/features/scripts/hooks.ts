@@ -103,11 +103,25 @@ export function useScriptEditor(id: string) {
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') void saver.flush();
     });
+    const latest = draft;
     return () => {
       sub.remove();
-      void saver.flush().finally(() => saver.dispose());
+      void saver.flush().finally(() => {
+        saver.dispose();
+        // A new script left with no title and no text is discarded when the
+        // user leaves the editor; it doesn't go to Recently deleted.
+        const { title, body } = latest.current;
+        if (!title.trim() && !body.trim()) {
+          void repo
+            .discardIfEmpty(id)
+            .then((gone) => {
+              if (gone) notifyScriptsChanged();
+            })
+            .catch(() => logger.warn('discard_empty_failed'));
+        }
+      });
     };
-  }, [saver]);
+  }, [saver, repo, id]);
 
   const scheduleCount = useCallback((body: string) => {
     setHasText(body.trim().length > 0);

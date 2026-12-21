@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ScrollMode } from '@/features/settings';
-import { MIN_TOUCH, spacing } from '@/ui';
+import { CAMERA_BUTTON_BG, MIN_TOUCH, palette, spacing, typeScale } from '@/ui';
 
 import type { StatusStore } from './statusStore';
 
@@ -93,16 +93,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: 999,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: CAMERA_BUTTON_BG,
   },
   // #965A00: white text passes WCAG AA (5.6:1); the earlier amber was 4.0:1.
   badgeWarn: { backgroundColor: 'rgba(150,90,0,0.95)' },
-  badgeText: { color: '#FFFFFF', fontWeight: '600' },
+  badgeText: { ...typeScale.small, fontWeight: '600', color: palette.scriptWhite },
   row: {
     flexDirection: 'row',
     alignSelf: 'center',
     borderRadius: 999,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: CAMERA_BUTTON_BG,
     padding: 2,
   },
   seg: {
@@ -113,8 +113,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segOn: { backgroundColor: '#FFFFFF' },
-  segText: { color: '#FFFFFF', fontWeight: '600' },
-  segTextOn: { color: '#000000' },
+  // Selected: Script white fill with Studio indigo label (same as the Segmented control).
+  segOn: { backgroundColor: palette.scriptWhite },
+  segText: { ...typeScale.button, color: palette.scriptWhite },
+  segTextOn: { color: palette.studioIndigo },
   dim: { opacity: 0.4 },
 });

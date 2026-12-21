@@ -227,16 +227,20 @@ export function profileFor(mode: 'record' | 'promptOnly', camera: 'front' | 'bac
 export type AppPrefs = {
   /** Set once the onboarding has been finished or skipped. */
   onboarded: boolean;
-  /** Analytics opt-out (only matters once an analytics vendor is chosen). */
-  analyticsOptOut: boolean;
+  /**
+   * Explicit opt-in to anonymous usage statistics. Off by default: no tracking
+   * until Delight has chosen a vendor and a consent flow (PLAN §7). The earlier
+   * `analyticsOptOut` field is ignored on purpose, so everyone starts opted out.
+   */
+  analyticsOptIn: boolean;
 };
 
-export const DEFAULT_APP_PREFS: AppPrefs = { onboarded: false, analyticsOptOut: false };
+export const DEFAULT_APP_PREFS: AppPrefs = { onboarded: false, analyticsOptIn: false };
 
 export function clampAppPrefs(input: unknown): AppPrefs {
   const o = isObj(input) ? input : {};
   return {
     onboarded: bool(o.onboarded, DEFAULT_APP_PREFS.onboarded),
-    analyticsOptOut: bool(o.analyticsOptOut, DEFAULT_APP_PREFS.analyticsOptOut),
+    analyticsOptIn: bool(o.analyticsOptIn, DEFAULT_APP_PREFS.analyticsOptIn),
   };
 }

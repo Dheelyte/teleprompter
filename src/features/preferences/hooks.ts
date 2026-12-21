@@ -23,13 +23,13 @@ export function useAppPrefs() {
     repo
       .getAppPrefs()
       .then(setPrefs)
-      .catch(() => setPrefs({ onboarded: true, analyticsOptOut: false }));
+      .catch(() => setPrefs({ onboarded: true, analyticsOptIn: false }));
   }, [repo]);
   const update = useCallback(
     async (patch: Partial<AppPrefs>) => {
       const next = { ...(prefs ?? (await repo.getAppPrefs())), ...patch };
       setPrefs(next);
-      if (patch.analyticsOptOut !== undefined) analytics.setEnabled(!next.analyticsOptOut);
+      if (patch.analyticsOptIn !== undefined) analytics.setEnabled(next.analyticsOptIn);
       await repo.setAppPrefs(next);
     },
     [prefs, repo],

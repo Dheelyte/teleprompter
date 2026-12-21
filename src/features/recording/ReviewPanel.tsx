@@ -2,11 +2,24 @@ import * as Haptics from 'expo-haptics';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatDuration } from '@/lib/text';
-import { Button, Snackbar, spacing, type SnackbarMessage } from '@/ui';
+import {
+  AppText,
+  Button,
+  Icon,
+  IconButton,
+  MIN_TOUCH,
+  Snackbar,
+  Switch,
+  palette,
+  radius,
+  spacing,
+  useTheme,
+  type SnackbarMessage,
+} from '@/ui';
 
 import { useRecorderSettings, useRecording, useTakeActions } from './hooks';
 import { formatBytes } from './takeActions';
@@ -27,6 +40,7 @@ export function ReviewPanel({
   onDone: () => void;
 }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const rec = useRecording(recordingId);
   const actions = useTakeActions();
@@ -41,12 +55,16 @@ export function ReviewPanel({
 
   const show = (text: string) => setSnack({ id: Date.now(), text });
 
-  if (rec === undefined) return <View style={styles.wrap} />;
+  if (rec === undefined) return <View style={[styles.wrap, { backgroundColor: colors.bg }]} />;
   if (rec === null) {
     return (
-      <View style={[styles.wrap, styles.center, { paddingTop: insets.top }]}>
-        <Text style={styles.meta}>{t('review.notFound')}</Text>
-        <Button label={t('review.done')} onPress={onDone} />
+      <View
+        style={[styles.wrap, styles.center, { backgroundColor: colors.bg, paddingTop: insets.top }]}
+      >
+        <AppText variant="body" tone="muted">
+          {t('review.notFound')}
+        </AppText>
+        <Button label={t('review.done')} variant="secondary" onPress={onDone} />
       </View>
     );
   }
@@ -98,106 +116,138 @@ export function ReviewPanel({
     ]);
 
   const hasFile = rec.fileUri !== null;
+  const details = [
+    rec.durationMs !== null ? t('review.duration', { time: formatDuration(rec.durationMs) }) : null,
+    rec.sizeBytes ? formatBytes(rec.sizeBytes) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <View
-      style={[styles.wrap, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}
+      style={[
+        styles.wrap,
+        {
+          backgroundColor: colors.bg,
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom + spacing.md,
+        },
+      ]}
       testID="review"
     >
-      {hasFile ? (
-        <VideoView player={player} style={styles.video} nativeControls contentFit="contain" />
-      ) : (
-        <View style={[styles.video, styles.center]}>
-          <Text style={styles.meta}>{t('review.appCopyRemoved')}</Text>
+      <View style={styles.header}>
+        <IconButton icon="close" label={t('review.done')} onPress={onDone} testID="review-done" />
+        <View style={styles.headerText}>
+          <AppText variant="small" tone="muted" style={styles.centerText}>
+            {details}
+          </AppText>
+          {rec.galleryAssetId ? (
+            <View style={styles.galleryRow}>
+              <Icon name="checkmark-circle-outline" size={16} color={colors.accentText} />
+              <AppText variant="small" tone="accent">
+                {t('review.inGallery')}
+              </AppText>
+            </View>
+          ) : null}
         </View>
-      )}
+        <View style={styles.headerSpacer} />
+      </View>
+
+      <View style={[styles.frame, { backgroundColor: colors.glass }]}>
+        {hasFile ? (
+          <VideoView player={player} style={styles.video} nativeControls contentFit="contain" />
+        ) : (
+          <View style={[styles.video, styles.center]}>
+            <Icon name="images-outline" color={palette.lavenderGrey} size={32} />
+            <AppText variant="body" style={[styles.centerText, styles.onGlass]}>
+              {t('review.appCopyRemoved')}
+            </AppText>
+          </View>
+        )}
+      </View>
       {notice ? (
-        <Text style={styles.notice} accessibilityRole="alert">
+        <AppText variant="small" tone="accent" style={styles.notice} accessibilityRole="alert">
           {notice}
-        </Text>
+        </AppText>
       ) : null}
-      <Text style={styles.meta}>
-        {rec.durationMs !== null
-          ? t('review.duration', { time: formatDuration(rec.durationMs) })
-          : ''}
-        {rec.sizeBytes ? ` · ${formatBytes(rec.sizeBytes)}` : ''}
-        {rec.galleryAssetId ? ` · ${t('review.inGallery')}` : ''}
-      </Text>
 
       {offer ? (
-        <View style={styles.offer} accessibilityRole="alert" testID="remove-copy-offer">
-          <Text style={styles.offerTitle}>{t('review.removeCopyTitle')}</Text>
-          <Text style={styles.meta}>
+        <View
+          style={[styles.offer, { backgroundColor: colors.surface }]}
+          accessibilityRole="alert"
+          testID="remove-copy-offer"
+        >
+          <AppText variant="bodyMedium">{t('review.removeCopyTitle')}</AppText>
+          <AppText variant="small" tone="muted">
             {t('review.removeCopyBody', { size: formatBytes(rec.sizeBytes ?? 0) })}
-          </Text>
+          </AppText>
           <View style={styles.rememberRow}>
+            <AppText variant="small" style={styles.flex}>
+              {t('review.remember')}
+            </AppText>
             <Switch
               value={remember}
               onValueChange={setRemember}
               accessibilityLabel={t('review.remember')}
             />
-            <Text style={styles.meta}>{t('review.remember')}</Text>
           </View>
           <View style={styles.row}>
             <Button
               label={t('review.keepCopy')}
               variant="secondary"
               onPress={() => void answerOffer(false)}
-              style={styles.grow}
+              grow
             />
             <Button
               label={t('review.removeCopy')}
+              variant="secondary"
               onPress={() => void answerOffer(true)}
-              style={styles.grow}
+              grow
               testID="remove-copy"
             />
           </View>
         </View>
       ) : null}
 
-      <View style={styles.row}>
+      <View style={styles.actions}>
         {hasFile ? (
-          <Button
-            label={t('review.saveToGallery')}
-            onPress={() => void onSave()}
-            disabled={busy}
-            style={styles.grow}
-            testID="save-to-gallery"
-          />
+          <View style={styles.row}>
+            <Button
+              label={t('review.saveToGallery')}
+              icon="download-outline"
+              onPress={() => void onSave()}
+              disabled={busy}
+              grow
+              testID="save-to-gallery"
+            />
+            <Button
+              label={t('review.share')}
+              icon="share-outline"
+              variant="secondary"
+              onPress={() => void actions.share(rec.fileUri ?? '')}
+              grow
+              testID="share-take"
+            />
+          </View>
         ) : null}
-        {hasFile ? (
+        <View style={styles.row}>
+          {onRerecord ? (
+            <Button
+              label={t('review.rerecord')}
+              icon="refresh-outline"
+              variant="quiet"
+              onPress={onRerecord}
+              testID="rerecord"
+              grow
+            />
+          ) : null}
           <Button
-            label={t('review.share')}
-            variant="secondary"
-            onPress={() => void actions.share(rec.fileUri ?? '')}
-            style={styles.grow}
-            testID="share-take"
+            label={t('review.delete')}
+            variant="destructive"
+            onPress={onDelete}
+            grow
+            testID="delete-take"
           />
-        ) : null}
-      </View>
-      <View style={styles.row}>
-        <Button
-          label={t('review.delete')}
-          variant="danger"
-          onPress={onDelete}
-          style={styles.grow}
-          testID="delete-take"
-        />
-        {onRerecord ? (
-          <Button
-            label={t('review.rerecord')}
-            variant="secondary"
-            onPress={onRerecord}
-            testID="rerecord"
-            style={styles.grow}
-          />
-        ) : null}
-        <Button
-          label={t('review.done')}
-          variant="secondary"
-          onPress={onDone}
-          testID="review-done"
-          style={styles.grow}
-        />
+        </View>
       </View>
       <Snackbar message={snack} onDismiss={() => setSnack(null)} />
     </View>
@@ -205,26 +255,25 @@ export function ReviewPanel({
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: '#000', gap: spacing.md },
-  center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  flex: { flex: 1 },
+  wrap: { flex: 1, gap: spacing.md },
+  center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.lg },
+  centerText: { textAlign: 'center' },
+  onGlass: { color: palette.scriptWhite },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm },
+  headerText: { flex: 1, alignItems: 'center', gap: spacing.xxs },
+  headerSpacer: { width: MIN_TOUCH },
+  galleryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  frame: { flex: 1, marginHorizontal: spacing.edge, borderRadius: radius.card, overflow: 'hidden' },
   video: { flex: 1 },
-  notice: { color: '#FFD54F', textAlign: 'center', paddingHorizontal: spacing.lg },
-  meta: { color: '#FFFFFF', textAlign: 'center' },
-  row: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg },
-  grow: { flex: 1 },
+  notice: { textAlign: 'center', paddingHorizontal: spacing.edge },
+  actions: { gap: spacing.sm, paddingHorizontal: spacing.edge },
+  row: { flexDirection: 'row', gap: spacing.sm },
   offer: {
-    marginHorizontal: spacing.lg,
-    padding: spacing.md,
-    borderRadius: 12,
-    backgroundColor: '#263238',
+    marginHorizontal: spacing.edge,
+    padding: spacing.lg,
+    borderRadius: radius.card,
     gap: spacing.sm,
   },
-  offerTitle: { color: '#FFFFFF', fontWeight: '700', fontSize: 17, textAlign: 'center' },
-  rememberRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-  },
+  rememberRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48 },
 });

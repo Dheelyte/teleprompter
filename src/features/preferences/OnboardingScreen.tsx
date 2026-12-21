@@ -1,15 +1,23 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { notifyScriptsChanged, useScriptsRepository } from '@/features/scripts';
-import { Button, fontSize, spacing, useTheme } from '@/ui';
+import { AppText, Button, Icon, radius, spacing, useTheme, type IconName } from '@/ui';
 
 import { useAppPrefs } from './hooks';
 
-const TOTAL = 3;
+const STEPS = [
+  { icon: 'reader-outline', title: 'onboarding.s1Title', lines: ['onboarding.s1Body'] },
+  {
+    icon: 'videocam-outline',
+    title: 'onboarding.s2Title',
+    lines: ['onboarding.s2Front', 'onboarding.s2Back'],
+  },
+  { icon: 'lock-closed-outline', title: 'onboarding.s3Title', lines: ['onboarding.s3Body'] },
+] as const satisfies readonly { icon: IconName; title: string; lines: readonly string[] }[];
 
 /** Three skippable screens; ends in the library or the sample script. */
 export function OnboardingScreen() {
@@ -20,6 +28,8 @@ export function OnboardingScreen() {
   const scripts = useScriptsRepository();
   const { update } = useAppPrefs();
   const [step, setStep] = useState(0);
+  const current = STEPS[step]!;
+  const last = step === STEPS.length - 1;
 
   const finish = async (withSample: boolean) => {
     await update({ onboarded: true });
@@ -35,68 +45,56 @@ export function OnboardingScreen() {
     <View
       style={[
         styles.flex,
-        {
-          backgroundColor: colors.background,
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom,
-        },
+        { backgroundColor: colors.bg, paddingTop: insets.top, paddingBottom: insets.bottom },
       ]}
     >
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.top}>
-        <Text style={{ color: colors.textMuted }} accessibilityLiveRegion="polite">
-          {t('onboarding.step', { n: step + 1, total: TOTAL })}
-        </Text>
+        <View
+          style={styles.dots}
+          accessible
+          accessibilityLabel={t('onboarding.step', { n: step + 1, total: STEPS.length })}
+          accessibilityLiveRegion="polite"
+        >
+          {STEPS.map((s, i) => (
+            <View
+              key={s.title}
+              style={[
+                styles.dot,
+                { backgroundColor: i === step ? colors.accent : colors.surfaceHigh },
+                i === step ? styles.dotActive : null,
+              ]}
+            />
+          ))}
+        </View>
         <Button
           label={t('onboarding.skip')}
-          variant="secondary"
+          variant="quiet"
           onPress={() => void finish(false)}
           testID="onboarding-skip"
         />
       </View>
       <ScrollView contentContainerStyle={styles.body}>
-        {step === 0 ? (
-          <>
-            <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-              {t('onboarding.s1Title')}
-            </Text>
-            <Text style={[styles.text, { color: colors.text }]}>{t('onboarding.s1Body')}</Text>
-          </>
-        ) : step === 1 ? (
-          <>
-            <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-              {t('onboarding.s2Title')}
-            </Text>
-            <Text style={[styles.text, { color: colors.text }]}>{t('onboarding.s2Front')}</Text>
-            <Text style={[styles.text, { color: colors.text }]}>{t('onboarding.s2Back')}</Text>
-          </>
-        ) : (
-          <>
-            <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-              {t('onboarding.s3Title')}
-            </Text>
-            <Text style={[styles.text, { color: colors.text }]}>{t('onboarding.s3Body')}</Text>
-          </>
-        )}
+        <AppText variant="small" tone="muted">
+          {t('onboarding.step', { n: step + 1, total: STEPS.length })}
+        </AppText>
+        <AppText variant="screenTitle" accessibilityRole="header">
+          {t(current.title)}
+        </AppText>
+        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+          <View style={[styles.icon, { backgroundColor: colors.surfaceHigh }]}>
+            <Icon name={current.icon} color={colors.accentText} size={28} />
+          </View>
+          {current.lines.map((k) => (
+            <AppText key={k} variant="cardPreview">
+              {t(k)}
+            </AppText>
+          ))}
+        </View>
       </ScrollView>
       <View style={styles.bottom}>
-        {step > 0 ? (
-          <Button
-            label={t('onboarding.back')}
-            variant="secondary"
-            onPress={() => setStep(step - 1)}
-          />
-        ) : (
-          <View />
-        )}
-        {step < TOTAL - 1 ? (
-          <Button
-            label={t('onboarding.next')}
-            onPress={() => setStep(step + 1)}
-            testID="onboarding-next"
-          />
-        ) : (
-          <View style={styles.finish}>
+        {last ? (
+          <>
             <Button
               label={t('onboarding.trySample')}
               onPress={() => void finish(true)}
@@ -108,8 +106,22 @@ export function OnboardingScreen() {
               onPress={() => void finish(false)}
               testID="onboarding-start"
             />
-          </View>
+          </>
+        ) : (
+          <Button
+            label={t('onboarding.next')}
+            onPress={() => setStep(step + 1)}
+            testID="onboarding-next"
+          />
         )}
+        {step > 0 ? (
+          <Button
+            label={t('onboarding.back')}
+            variant="quiet"
+            onPress={() => setStep(step - 1)}
+            testID="onboarding-back"
+          />
+        ) : null}
       </View>
     </View>
   );
@@ -121,17 +133,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: spacing.lg,
+    paddingLeft: spacing.edge,
+    paddingRight: spacing.sm,
+    minHeight: 56,
   },
-  body: { padding: spacing.xl, gap: spacing.lg, flexGrow: 1, justifyContent: 'center' },
-  title: { fontSize: fontSize.xl, fontWeight: '700' },
-  text: { fontSize: fontSize.md, lineHeight: 24 },
-  bottom: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    padding: spacing.lg,
-    gap: spacing.md,
+  dots: { flexDirection: 'row', gap: spacing.xs, alignItems: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  dotActive: { width: 24 },
+  body: { padding: spacing.edge, gap: spacing.lg, flexGrow: 1, justifyContent: 'center' },
+  card: { borderRadius: radius.card, padding: spacing.xl, gap: spacing.lg },
+  icon: {
+    width: 52,
+    height: 52,
+    borderRadius: radius.input,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  finish: { gap: spacing.sm, alignItems: 'stretch' },
+  bottom: { paddingHorizontal: spacing.edge, paddingBottom: spacing.lg, gap: spacing.sm },
 });

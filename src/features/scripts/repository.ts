@@ -161,6 +161,22 @@ export function createScriptsRepository(db: Db, opts: ScriptsRepoOptions = {}) {
     await db.run('DELETE FROM scripts WHERE id = ? AND deleted_at IS NOT NULL', [id]);
   }
 
+  /**
+   * Deletes a script left with no title and no text (a new script the user
+   * abandoned), so it doesn't go to Recently deleted. One atomic statement;
+   * never touches a script that has any text or recordings.
+   */
+  async function discardIfEmpty(id: string): Promise<boolean> {
+    const r = await db.run(
+      // trim() strips only spaces by default; also strip tabs and newlines.
+      `DELETE FROM scripts WHERE id = ? AND deleted_at IS NULL
+         AND trim(title, char(32, 9, 10, 13)) = '' AND trim(body, char(32, 9, 10, 13)) = ''
+         AND NOT EXISTS (SELECT 1 FROM recordings WHERE script_id = scripts.id)`,
+      [id],
+    );
+    return r.changes > 0;
+  }
+
   async function purgeExpired(): Promise<number> {
     const r = await db.run('DELETE FROM scripts WHERE deleted_at IS NOT NULL AND deleted_at < ?', [
       now() - PURGE_AFTER_MS,
@@ -177,6 +193,7 @@ export function createScriptsRepository(db: Db, opts: ScriptsRepoOptions = {}) {
 
   return {
     get,
+    discardIfEmpty,
     create,
     update,
     markOpened,

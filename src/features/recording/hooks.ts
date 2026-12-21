@@ -60,6 +60,25 @@ export function useRecordings(scriptId?: string) {
   return { ...data, reload };
 }
 
+/** Recordings per script id; refreshes when recordings change. */
+export function useRecordingCounts(): ReadonlyMap<string, number> {
+  const repo = useRecordingsRepository();
+  const [counts, setCounts] = useState<ReadonlyMap<string, number>>(new Map());
+  const seq = useRef(0);
+  const reload = useCallback(() => {
+    const mine = ++seq.current;
+    repo
+      .countsByScript()
+      .then((m) => {
+        if (mine === seq.current) setCounts(m);
+      })
+      .catch(() => logger.warn('recording_counts_failed'));
+  }, [repo]);
+  useEffect(reload, [reload]);
+  useChanged(reload);
+  return counts;
+}
+
 export function useRecording(id: string) {
   const repo = useRecordingsRepository();
   const [rec, setRec] = useState<RecordingWithScript | null | undefined>(undefined);

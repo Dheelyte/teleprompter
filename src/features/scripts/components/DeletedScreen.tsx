@@ -1,9 +1,18 @@
 import { Stack } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, View } from 'react-native';
 
-import { Button, Snackbar, fontSize, spacing, useTheme, type SnackbarMessage } from '@/ui';
+import {
+  AppText,
+  Button,
+  EmptyState,
+  Snackbar,
+  radius,
+  spacing,
+  useTheme,
+  type SnackbarMessage,
+} from '@/ui';
 
 import { notifyScriptsChanged, useDeletedScripts, useScriptsRepository } from '../hooks';
 import { PURGE_AFTER_MS, type ScriptSummary } from '../repository';
@@ -19,15 +28,16 @@ export function DeletedScreen() {
   const [snack, setSnack] = useState<SnackbarMessage | null>(null);
   const [now] = useState(() => Date.now());
   const dismiss = useCallback(() => setSnack(null), []);
+  const name = (item: ScriptSummary) => item.title.trim() || t('library.untitled');
 
   const restore = async (item: ScriptSummary) => {
     await repo.restore(item.id);
     notifyScriptsChanged();
-    setSnack({ id: ++snackId, text: t('deleted.restored', { title: item.title }) });
+    setSnack({ id: ++snackId, text: t('deleted.restored', { title: name(item) }) });
   };
 
   const deleteForever = (item: ScriptSummary) => {
-    Alert.alert(t('deleted.confirmTitle'), t('deleted.confirmBody', { title: item.title }), [
+    Alert.alert(t('deleted.confirmTitle'), t('deleted.confirmBody', { title: name(item) }), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('deleted.deleteForever'),
@@ -38,45 +48,52 @@ export function DeletedScreen() {
   };
 
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
+    <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <Stack.Screen options={{ title: t('deleted.title') }} />
       <FlatList
         testID="deleted-list"
         data={items ?? []}
         keyExtractor={(s) => s.id}
+        contentContainerStyle={styles.content}
+        ItemSeparatorComponent={Separator}
         ListHeaderComponent={
-          <Text style={[styles.explain, { color: colors.textMuted }]}>{t('deleted.explain')}</Text>
+          items && items.length > 0 ? (
+            <AppText variant="small" tone="muted" style={styles.explain}>
+              {t('deleted.explain')}
+            </AppText>
+          ) : undefined
         }
         ListEmptyComponent={
-          items ? (
-            <Text style={[styles.explain, { color: colors.textMuted }]}>{t('deleted.empty')}</Text>
-          ) : undefined
+          items ? <EmptyState icon="trash-outline" text={t('deleted.empty')} /> : undefined
         }
         renderItem={({ item }) => {
           const left = Math.max(0, Math.ceil(((item.deletedAt ?? 0) + PURGE_AFTER_MS - now) / DAY));
           return (
             <View
-              style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}
+              style={[styles.card, { backgroundColor: colors.surface }]}
               testID={`deleted-${item.id}`}
             >
-              <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text style={{ color: colors.textMuted }}>
+              {item.firstLine ? (
+                <AppText variant="cardPreview" content={item.firstLine} numberOfLines={2} />
+              ) : null}
+              <AppText variant="bodyMedium" tone="muted" content={name(item)} numberOfLines={1} />
+              <AppText variant="small" tone="muted">
                 {t('deleted.daysLeft', { count: left })}
-              </Text>
+              </AppText>
               <View style={styles.buttons}>
                 <Button
                   testID={`restore-${item.id}`}
                   label={t('common.restore')}
-                  accessibilityLabel={`${t('common.restore')}: ${item.title}`}
+                  accessibilityLabel={`${t('common.restore')}: ${name(item)}`}
+                  icon="arrow-undo-outline"
+                  variant="quiet"
                   onPress={() => void restore(item)}
                 />
                 <Button
                   testID={`delete-forever-${item.id}`}
                   label={t('deleted.deleteForever')}
-                  accessibilityLabel={`${t('deleted.deleteForever')}: ${item.title}`}
-                  variant="danger"
+                  accessibilityLabel={`${t('deleted.deleteForever')}: ${name(item)}`}
+                  variant="destructive"
                   onPress={() => deleteForever(item)}
                 />
               </View>
@@ -89,10 +106,20 @@ export function DeletedScreen() {
   );
 }
 
+function Separator() {
+  return <View style={styles.sep} />;
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  explain: { padding: spacing.lg, fontSize: fontSize.sm },
-  row: { padding: spacing.lg, gap: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth },
-  title: { fontSize: fontSize.md, fontWeight: '600' },
-  buttons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  content: { paddingHorizontal: spacing.edge, paddingBottom: spacing.xxl },
+  explain: { paddingVertical: spacing.md },
+  card: { borderRadius: radius.card, padding: spacing.edge, gap: spacing.xs },
+  buttons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing.sm,
+    marginHorizontal: -spacing.md,
+  },
+  sep: { height: spacing.md },
 });

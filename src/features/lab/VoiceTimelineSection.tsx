@@ -106,14 +106,14 @@ export function VoiceTimelineSection() {
         placeholder="Label (e.g. speaker1-en-NG)"
         placeholderTextColor={colors.textMuted}
         accessibilityLabel="Timeline label"
-        style={[styles.input, { color: colors.text, borderColor: colors.border }]}
+        style={[styles.input, { color: colors.text, borderColor: colors.hairline }]}
       />
       <TextInput
         value={script}
         onChangeText={setScript}
         multiline
         accessibilityLabel="Script to read"
-        style={[styles.input, styles.script, { color: colors.text, borderColor: colors.border }]}
+        style={[styles.input, styles.script, { color: colors.text, borderColor: colors.hairline }]}
       />
       <View style={styles.row}>
         {running ? (

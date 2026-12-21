@@ -117,6 +117,16 @@ export function readTimeMs(words: number, wpm = DEFAULT_WPM): number {
   return Math.round((words / wpm) * 60_000);
 }
 
+/**
+ * Rough reading time for "about 35 seconds" / "about 4 minutes": seconds are
+ * rounded to 5 (at least 5) below a minute, minutes to the nearest whole.
+ */
+export function approxReadTime(ms: number): { unit: 'seconds' | 'minutes'; count: number } {
+  const sec = ms / 1000;
+  if (sec < 57.5) return { unit: 'seconds', count: Math.max(5, Math.round(sec / 5) * 5) };
+  return { unit: 'minutes', count: Math.max(1, Math.round(sec / 60)) };
+}
+
 /** "1:05", "12:00", "1:02:03". */
 export function formatDuration(ms: number): string {
   const total = Math.max(0, Math.round(ms / 1000));
