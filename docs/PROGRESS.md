@@ -4,6 +4,8 @@ _Last updated: 2026-12-21 (session 2)_
 
 ## Current stage
 
+**Design refresh in progress** (branch `design-refresh`, brief from Delight 2026-12-21). **Where I stopped before it:** waiting for W32, Delight's re-test of the recording scroll and alert-card fixes on a new Android preview build (`72ecf53`). Go back to that after the refresh.
+
 **All stages (0–7) are done in code.** What remains needs Delight: accounts, device checks, decisions and the releases themselves (Waiting on Delight below). Fixing reported results comes before any new work.
 
 Stages 0–7 are done and merged locally to `main` (see assumption A1). All device checks are waiting on Delight. Voice mode is built and hidden behind its flags until the go/no-go (W22).
