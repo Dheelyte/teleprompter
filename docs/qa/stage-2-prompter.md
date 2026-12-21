@@ -12,9 +12,9 @@ Open a script → **Prompt only**. A green frame counter shows in the top-right 
 
 Android, with the phone on USB and developer options on (optional but useful):
 ```bash
-adb shell dumpsys gfxinfo com.placeholder.teleprompter reset
+adb shell dumpsys gfxinfo com.primerly.teleprompter reset
 # scroll for 60 s in the app
-adb shell dumpsys gfxinfo com.placeholder.teleprompter > gfxinfo.txt
+adb shell dumpsys gfxinfo com.primerly.teleprompter > gfxinfo.txt
 ```
 Send `gfxinfo.txt` (look for "Janky frames" and the 90th/95th/99th percentiles).
 

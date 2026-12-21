@@ -31,7 +31,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | W4  | Google Play Console account                                          | Stage 0               | Needed by Stage 4.                                                                                                                                                                                                                                                   |
 | W5  | Test phones: iPhone, low-end Android (2–3 GB RAM), mid-range Samsung | Stage 0               | Tell me the models and OS versions.                                                                                                                                                                                                                                  |
 | W6  | **Run the Stage 0 device spikes**                                    | Stage 0               | `docs/qa/stage-0-spikes.md`. ADR 0001 stays provisional until then; ADR 0002 waits on Spike D.                                                                                                                                                                       |
-| W7  | **Decision:** app name and bundle/package ID                         | Stage 0               | Placeholder `Teleprompter` / `com.placeholder.teleprompter`. Can't change after the first store upload (Stage 4).                                                                                                                                                    |
+| W7  | **Decision:** app name (bundle/package ID **decided 2026-12-21: `com.primerly.teleprompter`**, used for both iOS and Android) | Stage 0 | Name still the placeholder `Teleprompter`. The ID can't change after the first store upload. |
 | W8  | **Decision:** minimum iOS and Android versions                       | Stage 0               | SDK 58 minimums: **iOS 16.4**, **Android 7.0 (API 24)**. Recommendation: keep both. API 24 keeps older low-end Androids in reach at little cost; raising it saves nothing meaningful. Revisit iOS when Stage 5 picks SpeechAnalyzer (iOS 26+) vs SFSpeechRecognizer. |
 | W9  | **Decision:** where to host the remote flags JSON                    | Stage 0               | ADR 0004. Until then all flags stay off (compiled defaults).                                                                                                                                                                                                         |
 | W10 | **Decision:** remote control for glass rigs (Bluetooth clickers)     | Stage 2 (added early) | Default: not in v1.                                                                                                                                                                                                                                                  |
@@ -99,6 +99,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 - **A34. Onboarding** shows once (stored in the `app` settings key); "Show the introduction again" is in Settings. Existing beta testers will see it once after updating.
 - **A35. Settings screen** holds reading/layout defaults per profile, recording options, analytics opt-out and About. The storage and auto-stop options moved there from the Recordings screen (A26 superseded).
 - **A36. Analytics opt-out** is stored and applied at launch even though no vendor is chosen (W17), so the switch already works when one is added.
+- **A37. Android package** uses the same ID as iOS (`com.primerly.teleprompter`); Delight gave one ID.
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -411,7 +412,7 @@ The plan says to remove the unused camera library before the first beta "using w
 
 ### 5. Known issues and risks
 - **Open privacy question:** whether the EAS Update `EAS-Client-ID` (random, per install) needs declaring as a Device ID on the App Store label and Play Data Safety. The draft covers both answers. It must be confirmed against Expo's documentation at submission time.
-- The production bundle identifier and package are still placeholders (W7); they must be final before the first store upload, because they can't change afterwards.
+- The bundle identifier and package are now final (`com.primerly.teleprompter`); the app name is still a placeholder (W7).
 - No production build has been made from this machine (no EAS login), so the native build of the whole app (including `modules/exclude-from-backup` and every config plugin) is unverified until W2.
 
 ### 6. Questions for Delight
