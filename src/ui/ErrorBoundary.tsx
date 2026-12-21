@@ -6,7 +6,7 @@ import { i18next } from '@/lib/i18n';
 import { logger } from '@/lib/logger';
 
 import { Button } from './Button';
-import { lightColors, spacing, fontSize } from './tokens';
+import { darkColors, spacing, typeScale } from './tokens';
 
 type Props = { children: ReactNode };
 type State = { hasError: boolean };
@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
     gap: spacing.lg,
-    backgroundColor: lightColors.background,
+    backgroundColor: darkColors.bg,
   },
-  title: { fontSize: fontSize.lg, fontWeight: '700', color: lightColors.text },
-  body: { fontSize: fontSize.md, color: lightColors.textMuted, textAlign: 'center' },
+  title: { ...typeScale.sectionTitle, color: darkColors.text },
+  body: { ...typeScale.body, color: darkColors.textMuted, textAlign: 'center' },
 });
