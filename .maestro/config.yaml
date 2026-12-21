@@ -1,0 +1,5 @@
+# Run all flows: maestro test .maestro
+flows:
+  - '*.yaml'
+excludeTags:
+  - config

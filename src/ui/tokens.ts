@@ -34,6 +34,9 @@ export type ThemeColors = {
   success: string;
   prompterBackground: string;
   prompterText: string;
+  inverseSurface: string;
+  onInverseSurface: string;
+  inversePrimary: string;
 };
 
 export const lightColors: ThemeColors = {
@@ -48,6 +51,9 @@ export const lightColors: ThemeColors = {
   success: palette.green600,
   prompterBackground: palette.black,
   prompterText: palette.white,
+  inverseSurface: palette.gray900,
+  onInverseSurface: palette.gray50,
+  inversePrimary: palette.blue300,
 };
 
 export const darkColors: ThemeColors = {
@@ -62,4 +68,7 @@ export const darkColors: ThemeColors = {
   success: palette.green300,
   prompterBackground: palette.black,
   prompterText: palette.white,
+  inverseSurface: palette.gray100,
+  onInverseSurface: palette.gray900,
+  inversePrimary: palette.blue600,
 };

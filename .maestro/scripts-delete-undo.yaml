@@ -1,0 +1,17 @@
+appId: com.placeholder.teleprompter
+name: Delete a script, then undo
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: add-sample
+- back
+- assertVisible: 'Sample: Welcome'
+- swipe:
+    from: 'Sample: Welcome'
+    direction: LEFT
+- tapOn: 'Delete'
+- assertNotVisible: 'Sample: Welcome'
+- tapOn:
+    id: snackbar-action
+- assertVisible: 'Sample: Welcome'

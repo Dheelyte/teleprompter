@@ -26,6 +26,7 @@ import {
 } from './crashMarker';
 import { clearLabLog, formatLabLog, labLog, subscribeLabLog, type LabEvent } from './eventLog';
 import { ScrollingText } from './ScrollingText';
+import { SeedSection } from './SeedSection';
 
 type Choice<T> = { label: string; value: T };
 
@@ -415,6 +416,9 @@ export function LabScreen() {
       <Text style={{ color: colors.text }}>
         {t('lab.activeMic')}: {t('lab.activeMicUnknown')}
       </Text>
+
+      <Text style={[styles.h2, { color: colors.text }]}>Test data</Text>
+      <SeedSection />
 
       <Text style={[styles.h2, { color: colors.text }]}>{t('lab.events')}</Text>
       <View style={styles.buttons}>

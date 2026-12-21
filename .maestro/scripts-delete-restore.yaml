@@ -1,0 +1,19 @@
+appId: com.placeholder.teleprompter
+name: Delete a script, then restore it from Recently deleted
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: add-sample
+- back
+- swipe:
+    from: 'Sample: Welcome'
+    direction: LEFT
+- tapOn: 'Delete'
+- assertNotVisible: 'Sample: Welcome'
+- tapOn:
+    id: recently-deleted
+- assertVisible: 'Sample: Welcome'
+- tapOn: 'Restore'
+- back
+- assertVisible: 'Sample: Welcome'

@@ -1,0 +1,25 @@
+appId: com.placeholder.teleprompter
+name: Create, type, kill the app, reopen, text intact
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: new-script
+- tapOn:
+    id: title-input
+- eraseText
+- inputText: 'Kill test'
+- tapOn:
+    id: body-input
+- inputText: 'Ẹ kú àárọ̀. This text must survive a forced close.'
+# Autosave fires 800 ms after typing stops.
+- waitForAnimationToEnd:
+    timeout: 2000
+- extendedWaitUntil:
+    visible: 'Saved'
+    timeout: 3000
+- killApp
+- launchApp:
+    clearState: false
+- tapOn: 'Kill test'
+- assertVisible: 'Ẹ kú àárọ̀. This text must survive a forced close.'
