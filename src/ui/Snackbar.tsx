@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,14 +23,21 @@ export function Snackbar({
   onDismiss: () => void;
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // Callers often pass an inline onDismiss; keying the timer on it restarted the
+  // timer on every parent re-render, so the snackbar never went away.
+  const dismissRef = useRef(onDismiss);
+  useEffect(() => {
+    dismissRef.current = onDismiss;
+  });
 
   useEffect(() => {
     if (!message) return;
     AccessibilityInfo.announceForAccessibility(message.text);
-    const t = setTimeout(onDismiss, DURATION_MS);
-    return () => clearTimeout(t);
-  }, [message, onDismiss]);
+    const timer = setTimeout(() => dismissRef.current(), DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [message]);
 
   if (!message) return null;
   const bg = colors.inverseSurface;
@@ -58,12 +66,28 @@ export function Snackbar({
             </Text>
           </Pressable>
         ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.dismiss')}
+          testID="snackbar-dismiss"
+          onPress={onDismiss}
+          style={styles.close}
+        >
+          <Text style={[styles.closeText, { color: fg }]}>✕</Text>
+        </Pressable>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  close: {
+    minWidth: MIN_TOUCH,
+    minHeight: MIN_TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeText: { fontSize: 18, fontWeight: '700' },
   wrap: { position: 'absolute', left: spacing.lg, right: spacing.lg },
   bar: {
     flexDirection: 'row',

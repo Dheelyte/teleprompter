@@ -144,16 +144,11 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
     // eslint-disable-next-line react-hooks/exhaustive-deps -- engine actions are stable
   }, [isReady]);
 
-  const [elapsedMs, setElapsedMs] = useState(0);
   const startedAt = state.name === 'recording' ? state.startedAt : null;
-  useEffect(() => {
-    if (startedAt === null) return;
-    const id = setInterval(() => setElapsedMs(Date.now() - startedAt), 500);
-    return () => {
-      clearInterval(id);
-      setElapsedMs(0);
-    };
-  }, [startedAt]);
+  const dismissSnack = useCallback(() => setSnack(null), []);
+  // Warnings the user closed stay hidden until the set of warnings changes.
+  const [dismissedWarnings, setDismissedWarnings] = useState('');
+  const warningKey = rec.warnings.join(',');
 
   const area = useMemo(
     () =>
@@ -332,14 +327,7 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
           testID="recorder-close"
         />
         <View style={styles.timerBox} accessibilityLiveRegion="polite">
-          {recording ? (
-            <Text
-              style={styles.timer}
-              accessibilityLabel={t('recorder.elapsed', { time: formatDuration(elapsedMs) })}
-            >
-              ● {formatDuration(elapsedMs)}
-            </Text>
-          ) : null}
+          {recording ? <ElapsedTimer startedAt={startedAt} /> : null}
           {remaining ? (
             <Text style={styles.small}>
               {remaining.unit === 'h'
@@ -363,19 +351,30 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
         />
       </View>
 
-      {rec.warnings.length > 0 && !recording ? (
+      {rec.warnings.length > 0 && !recording && dismissedWarnings !== warningKey ? (
         <View style={[styles.warning, { bottom: insets.bottom + 120 }]} accessibilityRole="alert">
-          {rec.warnings.map((w) => (
-            <Text key={w} style={styles.warningText}>
-              {t(
-                w === 'low_storage'
-                  ? 'recorder.lowStorage'
-                  : w === 'no_storage'
-                    ? 'recorder.noStorage'
-                    : 'recorder.lowBattery',
-              )}
-            </Text>
-          ))}
+          <View style={styles.flex}>
+            {rec.warnings.map((w) => (
+              <Text key={w} style={styles.warningText}>
+                {t(
+                  w === 'low_storage'
+                    ? 'recorder.lowStorage'
+                    : w === 'no_storage'
+                      ? 'recorder.noStorage'
+                      : 'recorder.lowBattery',
+                )}
+              </Text>
+            ))}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('common.dismiss')}
+            onPress={() => setDismissedWarnings(warningKey)}
+            style={styles.warningClose}
+            testID="recorder-warning-dismiss"
+          >
+            <Text style={styles.roundText}>✕</Text>
+          </Pressable>
         </View>
       ) : null}
 
@@ -478,7 +477,7 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
         </Text>
       ) : null}
 
-      <Snackbar message={snack} onDismiss={() => setSnack(null)} />
+      <Snackbar message={snack} onDismiss={dismissSnack} />
       {sheet ? (
         <SettingsSheet
           profile={profile}
@@ -492,6 +491,23 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
         />
       ) : null}
     </View>
+  );
+}
+
+/** Re-renders itself twice a second; the rest of the recorder doesn't. */
+function ElapsedTimer({ startedAt }: { startedAt: number | null }) {
+  const { t } = useTranslation();
+  const [elapsedMs, setElapsedMs] = useState(0);
+  useEffect(() => {
+    if (startedAt === null) return;
+    const id = setInterval(() => setElapsedMs(Date.now() - startedAt), 500);
+    return () => clearInterval(id);
+  }, [startedAt]);
+  const time = formatDuration(startedAt === null ? 0 : elapsedMs);
+  return (
+    <Text style={styles.timer} accessibilityLabel={t('recorder.elapsed', { time })}>
+      ● {time}
+    </Text>
   );
 }
 
@@ -597,9 +613,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(183,28,28,0.9)',
     borderRadius: 10,
     padding: spacing.md,
+    paddingRight: spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.xs,
   },
   warningText: { color: '#FFFFFF', fontWeight: '600' },
+  warningClose: {
+    minWidth: MIN_TOUCH,
+    minHeight: MIN_TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  flex: { flex: 1, gap: spacing.xs },
   voiceBadge: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   status: { position: 'absolute', left: 0, right: 0, fontWeight: '600' },
 });

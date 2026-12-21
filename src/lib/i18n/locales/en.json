@@ -11,7 +11,8 @@
     "duplicate": "Duplicate",
     "share": "Share",
     "rename": "Rename",
-    "save": "Save"
+    "save": "Save",
+    "dismiss": "Dismiss"
   },
   "app": {
     "name": "Teleprompter"

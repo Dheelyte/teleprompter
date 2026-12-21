@@ -112,16 +112,22 @@ export function PrompterView({
   // When anything that changes line breaks is about to change, remember the word
   // on the reading line so we can put it back there after the relayout.
   const layoutKey = `${layout.fontSize}|${layout.lineHeight}|${layout.marginHorizontalPct}|${layout.textAlign}|${area.w}|${body.length}`;
-  const firstKey = useRef(true);
+  // Keyed on the layout string only: a re-render with the same layout must not
+  // re-anchor, or the text snaps back to the start of the line while scrolling.
+  const lastKey = useRef(layoutKey);
+  const engineState = engine.state;
   useLayoutEffect(() => {
-    if (firstKey.current) {
-      firstKey.current = false;
-      return;
-    }
+    if (lastKey.current === layoutKey) return;
+    lastKey.current = layoutKey;
     if (index.current.length > 0 && pendingAnchor.current === null) {
-      pendingAnchor.current = wordAtOffset(index.current, engine.state.get().offset);
+      pendingAnchor.current = wordAtOffset(index.current, engineState.get().offset);
     }
-  }, [layoutKey, engine]);
+  }, [layoutKey, engineState]);
+
+  const onIndexRef = useRef(onIndex);
+  useEffect(() => {
+    onIndexRef.current = onIndex;
+  });
 
   const rebuild = useCallback(() => {
     const layouts: BlockLayout[] = [];
@@ -139,8 +145,8 @@ export function PrompterView({
       engine.setOffset(offsetForWord(lines, pendingAnchor.current));
       pendingAnchor.current = null;
     }
-    onIndex?.(lines);
-  }, [blocks, engine, totalWords, wpm, onIndex]);
+    onIndexRef.current?.(lines);
+  }, [blocks, engine, totalWords, wpm]);
 
   const scheduleRebuild = useCallback(() => {
     if (rebuildTimer.current) clearTimeout(rebuildTimer.current);
@@ -193,7 +199,6 @@ export function PrompterView({
     [textColor, layout.fontSize, lineHeightPx, textShadow],
   );
 
-  const engineState = engine.state;
   const pinch = engine.pinchScale;
   const animated = useAnimatedStyle(() => {
     const s = pinch.value;

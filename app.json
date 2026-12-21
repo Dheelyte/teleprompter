@@ -81,7 +81,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "90bdb34b-8eff-4f35-a159-73db586d329e"
       },
       "feedbackEmail": "",
       "privacyPolicyUrl": ""
@@ -96,6 +96,7 @@
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
-    }
+    },
+    "owner": "dheelyte"
   }
 }
