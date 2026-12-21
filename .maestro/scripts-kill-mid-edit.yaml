@@ -1,4 +1,4 @@
-appId: com.placeholder.teleprompter
+appId: com.primerly.teleprompter
 name: Create, type, kill the app, reopen, text intact
 ---
 - launchApp:

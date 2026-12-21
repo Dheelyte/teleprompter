@@ -1,4 +1,4 @@
-appId: com.placeholder.teleprompter
+appId: com.primerly.teleprompter
 name: Delete a script, then undo
 ---
 - launchApp:

@@ -1,4 +1,4 @@
-appId: com.placeholder.teleprompter
+appId: com.primerly.teleprompter
 name: Prompter - Manual / Auto modes (Voice hidden while its flag is off)
 ---
 - launchApp:

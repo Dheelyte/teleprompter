@@ -1,4 +1,4 @@
-appId: com.placeholder.teleprompter
+appId: com.primerly.teleprompter
 name: Prompter - open, play, pause, change speed
 ---
 - launchApp:

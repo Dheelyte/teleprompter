@@ -1,6 +1,6 @@
 # Stage 3a critical path: permissions → record → stop → review → re-record.
 # Needs a device or emulator with a camera (the emulator's virtual camera works).
-appId: com.placeholder.teleprompter
+appId: com.primerly.teleprompter
 ---
 - launchApp:
     clearState: true

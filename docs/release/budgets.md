@@ -3,13 +3,13 @@
 Use a **preview or production build** (not a development build: Lab code and the dev client distort every number). The low-end Android is the reference phone.
 
 ## 1. Cold start under 2 seconds (low-end Android)
-1. Install the build, open it once (finish onboarding), then force-stop it: `adb shell am force-stop com.placeholder.teleprompter`.
+1. Install the build, open it once (finish onboarding), then force-stop it: `adb shell am force-stop com.primerly.teleprompter`.
 2. Measure 10 cold starts:
    ```bash
    for i in $(seq 10); do
-     adb shell am force-stop com.placeholder.teleprompter
+     adb shell am force-stop com.primerly.teleprompter
      sleep 2
-     adb shell am start -W -n com.placeholder.teleprompter/.MainActivity | grep TotalTime
+     adb shell am start -W -n com.primerly.teleprompter/.MainActivity | grep TotalTime
    done
    ```
 3. Report the median `TotalTime` (ms). Budget: **< 2000 ms**. Also report how many scripts were in the library (test with ~50).

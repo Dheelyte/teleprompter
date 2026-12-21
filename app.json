@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.placeholder.teleprompter",
+      "bundleIdentifier": "com.primerly.teleprompter",
       "infoPlist": {
         "NSCameraUsageDescription": "Teleprompter uses the camera to record you while your script scrolls on screen. Videos stay on your phone unless you share them.",
         "NSMicrophoneUsageDescription": "Teleprompter uses the microphone to record sound with your videos and, if you turn on voice scrolling, to follow along as you read.",
@@ -18,7 +18,7 @@
       }
     },
     "android": {
-      "package": "com.placeholder.teleprompter",
+      "package": "com.primerly.teleprompter",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

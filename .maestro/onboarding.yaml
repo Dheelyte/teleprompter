@@ -1,4 +1,4 @@
-appId: com.placeholder.teleprompter
+appId: com.primerly.teleprompter
 name: Onboarding - three screens, then the sample script
 ---
 - launchApp:
