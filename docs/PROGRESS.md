@@ -4,9 +4,9 @@ _Last updated: 2026-12-21 (session 2)_
 
 ## Current stage
 
-**Stage 6: Polish** next, on branch `stage-6-polish` from `main`.
+**Stage 7: Release** next, on branch `stage-7-release` from `main`.
 
-Stages 0–5 are done and merged locally to `main` (see assumption A1). All device checks are waiting on Delight. Voice mode is built and hidden behind its flags until the go/no-go (W22).
+Stages 0–6 are done and merged locally to `main` (see assumption A1). All device checks are waiting on Delight. Voice mode is built and hidden behind its flags until the go/no-go (W22).
 
 ## Done / in progress
 
@@ -18,7 +18,8 @@ Stages 0–5 are done and merged locally to `main` (see assumption A1). All devi
 | 3. Recording and review    | Done (3a + 3b); device checks pending (`docs/qa/stage-3-recording.md`) |
 | 4. Internal beta           | Done (code); builds and uploads waiting on W2–W4, W7, W20         |
 | 5. Voice-paced scrolling   | Done (code, flags off); go/no-go and real-speaker timelines pending (W22, W23) |
-| 6–7                        | Not started                                                      |
+| 6. Polish                  | Done; brand assets (W25) and device checks (W27) pending           |
+| 7. Release                 | Not started                                                      |
 
 ## Waiting on Delight
 
@@ -46,6 +47,9 @@ Stages 0–5 are done and merged locally to `main` (see assumption A1). All devi
 | W22 | **Voice go/no-go** on every test phone, plus the Option A check while recording (ADR 0003) | Stage 5 | `docs/qa/stage-5-voice.md`. Flags stay off until you decide. |
 | W23 | **Real readings for the replay harness**: Lab → Voice timeline, several speakers incl. Nigerian English | Stage 5 | Send the exported JSON files; I add them to `__fixtures__` and tune. |
 | W24 | **Decisions (Stage 5):** on-device only or allow cloud recognition with disclosure; voice languages at launch; a **legal check on patents** covering voice-tracked teleprompters before any public release | Stage 5 | Defaults: on-device only, English, flags off. |
+| W25 | **Decision (Stage 6): visual identity**: logo, colours, fonts | Stage 6 | Neutral design meanwhile. Colours live in `src/ui/tokens.ts`; the contrast test checks any new palette. |
+| W26 | **Privacy policy URL** (`expo.extra.privacyPolicyUrl`): I'll draft the policy in Stage 7; you review and host it | Stage 6 | The Settings link is hidden while empty. |
+| W27 | **Run the Stage 6 checks**: VoiceOver/TalkBack on every screen, large text, dark mode, RTL scripts | Stage 6 | `docs/qa/stage-6-accessibility.md`. |
 | W21 | **Camera library final pick** from the Stage 0 spikes (W6) | Stage 4 | expo-camera was removed in Stage 4 as the plan requires before the first beta (VisionCamera, ADR 0001). To run the Stage 0 spikes with both libraries, build the `spikes-both-cameras` git tag. If the spikes favour expo-camera, I'll swap the adapter back. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Flows: kill mid-edit, delete+undo, delete+restore. |
 
@@ -88,6 +92,9 @@ Stages 0–5 are done and merged locally to `main` (see assumption A1). All devi
 - **A31. Voice fallback** switches to Auto for the rest of that screen visit and keeps the saved choice, so Voice is tried again next time. Mid-recording, Auto scrolling takes over from the current position; the take continues.
 - **A32. Voice locale:** the device's own English variant if its on-device model is installed (e.g. en-NG), else en-US, en-GB or any English. Without an on-device English model, Voice explains how to download one and falls back to Auto. We never fall back to cloud recognition.
 - **A33. Matcher fixtures are synthetic** until real readings arrive (W23); they are labelled `"synthetic": true` and their ground truth comes from how they were generated.
+- **A34. Onboarding** shows once (stored in the `app` settings key); "Show the introduction again" is in Settings. Existing beta testers will see it once after updating.
+- **A35. Settings screen** holds reading/layout defaults per profile, recording options, analytics opt-out and About. The storage and auto-stop options moved there from the Recordings screen (A26 superseded).
+- **A36. Analytics opt-out** is stored and applied at launch even though no vendor is chosen (W17), so the switch already works when one is added.
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -349,3 +356,32 @@ The plan says to remove the unused camera library before the first beta "using w
 
 ### 6. Questions for Delight
 - W22–W24.
+
+## Stage 6 report: Polish
+
+### 1. What was built
+- **Onboarding** (`/onboarding`): three skippable screens: what the app does, the two recording tips (front: look near the lens; back: the script is for whoever holds the phone), and privacy. It ends with "Try the sample script" or "Start writing". Shown once.
+- **Settings** (`/settings`): reading and layout defaults for Prompt only / Front / Back, using the same controls as the live sheet (`SettingsFields` extracted from `SettingsSheet`); starting camera, quality, fps, mirroring of saved video, stop at the end, what to do after a gallery save; the analytics opt-out; About (version, privacy policy link, support email, open-source licences generated by `scripts/gen-licenses.js`, all 38 runtime packages MIT; replay the introduction).
+- **Polish:** haptics on record start/stop, gallery save and mode change; empty states were already in place (library, search, deleted, recordings); dark mode checked by an automated WCAG AA test over every themed text pair in both themes.
+- **The contrast test found a real failure:** the voice "Listening…" badge was 4.0:1 (white on amber). Now 5.6:1.
+- **Wording review:** consistent terms ("recording", not "take"), British spelling, curly apostrophes, a corrected low-battery warning, a microphone-busy message that no longer mentions recording in prompt-only mode, and the obsolete "Recording arrives later" string removed.
+- **RTL:** each paragraph block sets its own writing direction (Stage 2); device steps added to the checklist.
+- Maestro flows now skip onboarding after `clearState`; new `.maestro/onboarding.yaml`.
+- No new dependencies.
+
+### 2. Decisions
+- Assumptions A34–A36.
+- **Visual design** is waiting on the brand (W25).
+
+### 3. Tests
+- Jest: 24 suites, 280 tests (all pass). New: WCAG contrast (29), app prefs model (1).
+
+### 4. Device checks
+- `docs/qa/stage-6-accessibility.md` (W27).
+
+### 5. Known issues and risks
+- The Settings screen writes each change immediately (a few small writes). That's fine for a settings screen, but it is not debounced like the live sheet.
+- The licences screen lists direct runtime dependencies with their licence names, not full licence texts or transitive packages. A full notice file can be generated at release time if the stores or legal review require it.
+
+### 6. Questions for Delight
+- W25–W27.

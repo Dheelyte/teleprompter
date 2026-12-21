@@ -8,6 +8,9 @@ appId: com.placeholder.teleprompter
       camera: unset
       microphone: unset
 - tapOn:
+    id: onboarding-skip
+    optional: true
+- tapOn:
     id: 'new-script'
 - inputText: 'Hello. This is a recording test. One two three.'
 - tapOn:

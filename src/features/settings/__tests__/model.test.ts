@@ -1,6 +1,7 @@
 import {
   clampLayout,
   clampReading,
+  clampAppPrefs,
   clampRecorder,
   cleanOverrides,
   DEFAULT_LAYOUTS,
@@ -136,5 +137,19 @@ describe('overrides and resolution', () => {
     expect(profileFor('promptOnly', 'front')).toBe('promptOnly');
     expect(profileFor('record', 'back')).toBe('back');
     expect(profileFor('record', 'front')).toBe('front');
+  });
+});
+
+describe('clampAppPrefs', () => {
+  it('defaults to not onboarded and analytics allowed, ignoring junk', () => {
+    expect(clampAppPrefs(undefined)).toEqual({ onboarded: false, analyticsOptOut: false });
+    expect(clampAppPrefs({ onboarded: 'yes', analyticsOptOut: 1 })).toEqual({
+      onboarded: false,
+      analyticsOptOut: false,
+    });
+    expect(clampAppPrefs({ onboarded: true, analyticsOptOut: true })).toEqual({
+      onboarded: true,
+      analyticsOptOut: true,
+    });
   });
 });

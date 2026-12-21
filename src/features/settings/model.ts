@@ -222,3 +222,21 @@ export function resolveSettings(
 export function profileFor(mode: 'record' | 'promptOnly', camera: 'front' | 'back'): LayoutProfile {
   return mode === 'promptOnly' ? 'promptOnly' : camera;
 }
+
+/** App-wide preferences that aren't about reading or recording. */
+export type AppPrefs = {
+  /** Set once the onboarding has been finished or skipped. */
+  onboarded: boolean;
+  /** Analytics opt-out (only matters once an analytics vendor is chosen). */
+  analyticsOptOut: boolean;
+};
+
+export const DEFAULT_APP_PREFS: AppPrefs = { onboarded: false, analyticsOptOut: false };
+
+export function clampAppPrefs(input: unknown): AppPrefs {
+  const o = isObj(input) ? input : {};
+  return {
+    onboarded: bool(o.onboarded, DEFAULT_APP_PREFS.onboarded),
+    analyticsOptOut: bool(o.analyticsOptOut, DEFAULT_APP_PREFS.analyticsOptOut),
+  };
+}

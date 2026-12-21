@@ -5,5 +5,5 @@ export { PrompterView } from './PrompterView';
 export { usePrompterEngine, type PrompterEngine } from './usePrompterEngine';
 export { usePrompterGestures } from './usePrompterGestures';
 export { usePrompterSettings, type SettingsScope } from './usePrompterSettings';
-export { SettingsSheet } from './SettingsSheet';
+export { SettingsFields, SettingsSheet } from './SettingsSheet';
 export { lineForWord, offsetForWord, wordAtOffset, type IndexedLine } from './lineIndex';

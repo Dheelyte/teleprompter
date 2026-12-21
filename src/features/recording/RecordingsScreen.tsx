@@ -1,21 +1,13 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatDuration } from '@/lib/text';
-import {
-  Button,
-  MIN_TOUCH,
-  Segmented,
-  Snackbar,
-  spacing,
-  useTheme,
-  type SnackbarMessage,
-} from '@/ui';
+import { Button, MIN_TOUCH, Snackbar, spacing, useTheme, type SnackbarMessage } from '@/ui';
 
-import { useRecorderSettings, useRecordings, useTakeActions } from './hooks';
+import { useRecordings, useTakeActions } from './hooks';
 import type { RecordingWithScript } from './repository';
 import { formatBytes } from './takeActions';
 
@@ -26,7 +18,6 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
   const insets = useSafeAreaInsets();
   const { items, totalBytes } = useRecordings(scriptId);
   const actions = useTakeActions();
-  const recorder = useRecorderSettings();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [snack, setSnack] = useState<SnackbarMessage | null>(null);
@@ -126,31 +117,6 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
             <Text style={[styles.total, { color: colors.text }]} testID="recordings-total">
               {t('recordings.total', { size: formatBytes(totalBytes) })}
             </Text>
-            {!scriptId && recorder.settings ? (
-              <>
-                <Segmented
-                  label={t('recordings.afterSave')}
-                  value={recorder.settings.removeAppCopyAfterSave}
-                  options={[
-                    { label: t('recordings.afterSaveAsk'), value: 'ask' },
-                    { label: t('recordings.afterSaveRemove'), value: 'remove' },
-                    { label: t('recordings.afterSaveKeep'), value: 'keep' },
-                  ]}
-                  onChange={(v) => recorder.update({ removeAppCopyAfterSave: v })}
-                />
-                <View style={styles.switchRow}>
-                  <Text style={[styles.flex, { color: colors.text }]}>
-                    {t('recordings.autoStop')}
-                  </Text>
-                  <Switch
-                    value={recorder.settings.autoStopAtEnd}
-                    onValueChange={(v) => recorder.update({ autoStopAtEnd: v })}
-                    accessibilityLabel={t('recordings.autoStop')}
-                    testID="auto-stop-switch"
-                  />
-                </View>
-              </>
-            ) : null}
           </View>
         }
         ListEmptyComponent={
@@ -229,7 +195,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { padding: spacing.lg, gap: spacing.md },
   total: { fontSize: 16, fontWeight: '600' },
-  switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: spacing.md },
   item: {
     flexDirection: 'row',
     alignItems: 'center',

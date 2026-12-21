@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,6 +66,9 @@ export function ReviewPanel({
         show(t('review.saveFailed'));
         return;
       }
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
+        () => undefined,
+      );
       const choice = recorder.settings?.removeAppCopyAfterSave ?? 'ask';
       if (choice === 'remove') {
         show((await actions.removeCopy(rec.id)) ? t('review.savedNoCopy') : t('review.saved'));

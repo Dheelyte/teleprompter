@@ -4,6 +4,9 @@ name: Prompter - open, play, pause, change speed
 - launchApp:
     clearState: true
 - tapOn:
+    id: onboarding-skip
+    optional: true
+- tapOn:
     id: add-sample
 - tapOn:
     id: prompt-only

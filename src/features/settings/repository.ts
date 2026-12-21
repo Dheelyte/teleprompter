@@ -1,10 +1,12 @@
 import type { Db } from '@/db';
 
 import {
+  clampAppPrefs,
   clampLayout,
   clampReading,
   clampRecorder,
   cleanOverrides,
+  type AppPrefs,
   type LayoutProfile,
   type LayoutSettings,
   type ReadingSettings,
@@ -13,6 +15,7 @@ import {
 } from './model';
 
 const KEY = {
+  app: 'app',
   reading: 'reading',
   recorder: 'recorder',
   layout: (p: LayoutProfile) => `layout:${p}`,
@@ -46,6 +49,8 @@ export function createSettingsRepository(db: Db) {
     getLayout: async (p: LayoutProfile): Promise<LayoutSettings> =>
       clampLayout(await read(KEY.layout(p)), p),
     setLayout: (p: LayoutProfile, v: LayoutSettings) => write(KEY.layout(p), clampLayout(v, p)),
+    getAppPrefs: async (): Promise<AppPrefs> => clampAppPrefs(await read(KEY.app)),
+    setAppPrefs: (v: AppPrefs) => write(KEY.app, clampAppPrefs(v)),
     getRecorder: async (): Promise<RecorderSettings> => clampRecorder(await read(KEY.recorder)),
     setRecorder: (v: RecorderSettings) => write(KEY.recorder, clampRecorder(v)),
     getScriptOverrides: async (id: string): Promise<ScriptOverrides> =>

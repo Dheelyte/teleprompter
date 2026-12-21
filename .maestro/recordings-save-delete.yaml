@@ -8,6 +8,9 @@ appId: com.placeholder.teleprompter
       microphone: allow
       photos: unset
 - tapOn:
+    id: onboarding-skip
+    optional: true
+- tapOn:
     id: 'new-script'
 - inputText: 'A short take for the gallery test.'
 - tapOn:
