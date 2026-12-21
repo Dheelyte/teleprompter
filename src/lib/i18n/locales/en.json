@@ -1,0 +1,68 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "back": "Back",
+    "close": "Close"
+  },
+  "app": {
+    "name": "Teleprompter"
+  },
+  "errors": {
+    "boundaryTitle": "Something went wrong",
+    "boundaryBody": "Your scripts are saved. Tap below to reload this screen.",
+    "boundaryAction": "Reload"
+  },
+  "home": {
+    "title": "Scripts",
+    "placeholder": "Your scripts will appear here.",
+    "openLab": "Open device lab"
+  },
+  "lab": {
+    "title": "Device lab",
+    "intro": "Development builds only. Follow docs/qa/stage-0-spikes.md.",
+    "cameraCompare": "A. Camera libraries",
+    "crashSafety": "B. Crash safety",
+    "interruptions": "C. Interruptions",
+    "micSharing": "D. Microphone sharing",
+    "externalMic": "E. External microphones",
+    "library": "Library",
+    "resolution": "Resolution",
+    "fps": "Frame rate",
+    "codec": "Codec",
+    "stabilization": "Stabilisation",
+    "mirrorSaved": "Mirror saved front video",
+    "camera": "Camera",
+    "front": "Front",
+    "back": "Back",
+    "on": "On",
+    "off": "Off",
+    "startRecording": "Start recording",
+    "stopRecording": "Stop recording",
+    "flipCamera": "Flip camera",
+    "lastFile": "Last file",
+    "none": "None",
+    "frameStats": "{{fps}} fps · {{dropped}} dropped ({{pct}}%)",
+    "resetStats": "Reset counter",
+    "crashArmed": "Recording marker written. Now force-close the app from the app switcher.",
+    "crashReport": "Last launch check",
+    "crashNoMarker": "No unfinished recording was found.",
+    "crashFound": "Unfinished recording: exists {{exists}}, size {{size}} bytes, plays {{plays}}",
+    "checking": "Checking…",
+    "fragmentedNote": "Fragmented MP4 support",
+    "events": "Event log",
+    "clearLog": "Clear log",
+    "transcript": "Live transcript",
+    "recognitionOn": "Speech recognition while recording",
+    "locales": "Speech locales",
+    "loadLocales": "Load supported locales",
+    "enNgSupported": "en-NG: {{state}}",
+    "activeMic": "Active microphone",
+    "activeMicUnknown": "Not readable through the current libraries. Check by listening to the recording.",
+    "exportLog": "Share log",
+    "permissionsNeeded": "Camera and microphone permissions are needed.",
+    "grant": "Grant permissions",
+    "noDevice": "No camera found on this device."
+  }
+}
