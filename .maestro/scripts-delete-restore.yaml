@@ -1,13 +1,7 @@
 appId: com.primerly.teleprompter
 name: Delete a script, then restore it from Recently deleted
 ---
-- launchApp:
-    clearState: true
-- tapOn:
-    id: onboarding-skip
-    optional: true
-- tapOn:
-    id: add-sample
+- runFlow: common/sample-script.yaml
 - back
 - swipe:
     from: 'Sample: Welcome'
@@ -15,8 +9,11 @@ name: Delete a script, then restore it from Recently deleted
 - tapOn: 'Delete'
 - assertNotVisible: 'Sample: Welcome'
 - tapOn:
+    id: library-menu
+- tapOn:
     id: recently-deleted
 - assertVisible: 'Sample: Welcome'
-- tapOn: 'Restore'
+- tapOn:
+    id: 'restore-.*'
 - back
 - assertVisible: 'Sample: Welcome'

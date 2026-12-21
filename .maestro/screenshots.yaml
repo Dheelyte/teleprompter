@@ -1,0 +1,83 @@
+# Design screenshots (docs/design/README.md). Not part of the normal run:
+#   maestro test --include-tags screenshots .maestro/screenshots.yaml
+# Run once per theme (adb shell cmd uimode night yes|no) and per emulator size;
+# set THEME and SIZE so the files don't overwrite each other, e.g.
+#   maestro test -e THEME=dark -e SIZE=360x640 --include-tags screenshots .maestro/screenshots.yaml
+appId: com.primerly.teleprompter
+tags:
+  - screenshots
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+      microphone: allow
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-01-onboarding
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-next
+- tapOn:
+    id: onboarding-sample
+- hideKeyboard
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-03-editor
+- back
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-02-scripts
+- tapOn:
+    id: new-script
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-04-new-script-sheet
+- back
+- tapOn:
+    id: tab-settings
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-05-settings
+- tapOn:
+    id: tab-recordings
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-06-recordings
+- tapOn:
+    id: tab-scripts
+- tapOn: 'Sample: Welcome'
+- tapOn:
+    id: prompt-only
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-07-prompt-only
+- tapOn:
+    id: prompter-close
+- tapOn:
+    id: record
+- extendedWaitUntil:
+    visible:
+      id: record-button
+    timeout: 10000
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-08-recorder-front
+- tapOn:
+    id: recorder-settings
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-09-display-sheet
+- tapOn:
+    id: settings-done
+- tapOn:
+    id: countdown-choice # 3 → 5
+- tapOn:
+    id: countdown-choice # 5 → 10
+- tapOn:
+    id: countdown-choice # 10 → 0
+- tapOn:
+    id: record-button
+- extendedWaitUntil:
+    visible: 'Recording, .*0:0[2-9]'
+    timeout: 15000
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-10-recording
+- tapOn:
+    id: record-button
+- extendedWaitUntil:
+    visible:
+      id: review
+    timeout: 15000
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-11-review
+- tapOn:
+    id: rerecord
+- tapOn:
+    id: flip-camera
+- extendedWaitUntil:
+    visible:
+      id: strip-handle
+    timeout: 10000
+- takeScreenshot: docs/design/after/${SIZE}-${THEME}-12-recorder-back

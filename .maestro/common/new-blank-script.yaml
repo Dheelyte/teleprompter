@@ -1,0 +1,9 @@
+# From the Scripts tab: New script → Blank script, then focus the text.
+appId: com.primerly.teleprompter
+---
+- tapOn:
+    id: new-script
+- tapOn:
+    id: new-blank
+- tapOn:
+    id: body-input
