@@ -1,5 +1,47 @@
 {
   "enabledPlugins": {
     "expo@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(eas update:*)",
+      "Bash(eas update)",
+      "Bash(eas submit:*)",
+      "Bash(eas submit)",
+      "Bash(eas build --auto-submit:*)",
+      "Bash(eas build:* --auto-submit*)",
+      "Bash(eas channel:*)",
+      "Bash(eas branch:*)",
+      "Bash(eas metadata:push:*)",
+      "Bash(eas metadata:push)",
+      "Bash(npx eas-cli update:*)",
+      "Bash(npx eas-cli submit:*)",
+      "Bash(npx eas-cli@latest update:*)",
+      "Bash(npx eas-cli@latest submit:*)",
+      "Bash(npx eas-cli build:* --auto-submit*)",
+      "Bash(npx eas-cli@latest build:* --auto-submit*)",
+      "Bash(npx eas-cli channel:*)",
+      "Bash(npx eas-cli@latest channel:*)",
+      "Bash(npx eas-cli branch:*)",
+      "Bash(npx eas-cli@latest branch:*)",
+      "Bash(npx eas-cli metadata:push:*)",
+      "Bash(npx eas-cli@latest metadata:push:*)",
+      "Bash(npx -y eas-cli update:*)",
+      "Bash(npx -y eas-cli submit:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin main)",
+      "Bash(git push origin HEAD:main:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Bash(cat .env:*)",
+      "Bash(cat .env*)",
+      "Bash(source .env:*)"
+    ]
   }
 }
