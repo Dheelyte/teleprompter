@@ -4,7 +4,14 @@
     "cancel": "Cancel",
     "retry": "Try again",
     "back": "Back",
-    "close": "Close"
+    "close": "Close",
+    "undo": "Undo",
+    "delete": "Delete",
+    "restore": "Restore",
+    "duplicate": "Duplicate",
+    "share": "Share",
+    "rename": "Rename",
+    "save": "Save"
   },
   "app": {
     "name": "Teleprompter"
@@ -16,7 +23,6 @@
   },
   "home": {
     "title": "Scripts",
-    "placeholder": "Your scripts will appear here.",
     "openLab": "Open device lab"
   },
   "lab": {
@@ -64,5 +70,76 @@
     "permissionsNeeded": "Camera and microphone permissions are needed.",
     "grant": "Grant permissions",
     "noDevice": "No camera found on this device."
+  },
+  "library": {
+    "title": "Scripts",
+    "searchPlaceholder": "Search scripts",
+    "searchLabel": "Search scripts",
+    "newScript": "New script",
+    "newScriptHint": "Creates an empty script and opens it",
+    "importTxt": "Import .txt",
+    "pasteNew": "Paste as new",
+    "exportAll": "Export all",
+    "recentlyDeleted": "Recently deleted",
+    "emptyTitle": "No scripts yet",
+    "emptyBody": "Write or paste your first script, or start with a sample.",
+    "addSample": "Add a sample script",
+    "noResults": "No scripts match “{{query}}”.",
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words",
+    "readTime": "{{time}} at {{wpm}} wpm",
+    "deleted": "“{{title}}” moved to Recently deleted",
+    "duplicated": "Duplicated",
+    "copyWord": "copy",
+    "untitled": "Untitled script",
+    "clipboardEmpty": "The clipboard has no text to paste.",
+    "importFailed": "Couldn’t read that file. Only plain .txt files can be imported.",
+    "exportHeader": "Teleprompter scripts, exported {{date}}",
+    "exportFileName": "Teleprompter scripts",
+    "shareUnavailable": "Sharing isn’t available on this device.",
+    "openScript": "Open {{title}}",
+    "swipeHint": "Swipe for duplicate and delete",
+    "moreActions": "More actions"
+  },
+  "editor": {
+    "titleLabel": "Script title",
+    "titlePlaceholder": "Title",
+    "bodyLabel": "Script text",
+    "bodyPlaceholder": "Type or paste your script here",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "unsaved": "Not saved yet",
+    "saveError": "Couldn’t save. Your text is kept and will be saved again shortly.",
+    "stats": "{{words}} · about {{time}}",
+    "promptOnly": "Prompt only",
+    "record": "Record",
+    "emptyHint": "Add some text to your script to use the prompter.",
+    "recordComingSoon": "Recording arrives in a later update.",
+    "share": "Share as .txt",
+    "pasteReplace": "Paste",
+    "importReplace": "Import .txt",
+    "notFound": "This script no longer exists.",
+    "replaceTitle": "Replace the text?",
+    "replaceBody": "This replaces the whole script with the new text.",
+    "replace": "Replace"
+  },
+  "deleted": {
+    "title": "Recently deleted",
+    "explain": "Scripts here are deleted for good after 30 days.",
+    "empty": "Nothing here. Deleted scripts stay here for 30 days.",
+    "deletedAgo": "Deleted {{date}}",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "confirmTitle": "Delete for good?",
+    "confirmBody": "“{{title}}” will be deleted permanently. This can’t be undone. Recordings made with it are kept.",
+    "deleteForever": "Delete for good",
+    "restored": "Restored “{{title}}”"
+  },
+  "sample": {
+    "title": "Sample: Welcome",
+    "body": "Welcome to your teleprompter.\n\nThis is a sample script. Tap Prompt only to watch it scroll, or Record to film yourself reading it.\n\nWhen you record with the front camera, keep your eyes near the lens. The text sits right under it, so it looks like you are talking straight to your viewers.\n\nYou can change the speed, the text size and the spacing at any time.\n\nDelete this script when you are ready, or edit it to make it your own."
+  },
+  "prompter": {
+    "comingSoon": "The prompter arrives in the next update."
   }
 }
