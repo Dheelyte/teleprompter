@@ -17,7 +17,7 @@ import { Button, fontSize, spacing, useTheme } from '@/ui';
 
 import { useScriptEditor } from '../hooks';
 import { pickTextFile, readClipboardText, shareTextFile } from '../io';
-import { DEFAULT_WPM, formatDuration, isRtl, readTimeMs } from '../text';
+import { DEFAULT_WPM, formatDuration, isRtl, readTimeMs } from '@/lib/text';
 
 type Props = { id: string; recordEnabled?: boolean };
 

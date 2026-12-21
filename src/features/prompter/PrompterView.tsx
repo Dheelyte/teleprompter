@@ -1,0 +1,292 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type TextLayoutEvent,
+  type ViewStyle,
+} from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+
+import type { LayoutSettings } from '@/features/settings';
+import { isRtl } from '@/lib/text';
+
+import { splitIntoBlocks, type Block } from './blocks';
+import {
+  buildLineIndex,
+  offsetForWord,
+  wordAtOffset,
+  type BlockLayout,
+  type IndexedLine,
+} from './lineIndex';
+import type { PrompterEngine } from './usePrompterEngine';
+
+const REBUILD_DEBOUNCE_MS = 120;
+const EDGE_FADE = 28;
+
+type Props = {
+  body: string;
+  layout: LayoutSettings;
+  wpm: number;
+  engine: PrompterEngine;
+  /** Opaque colour for prompt-only, or null over a camera preview (then backgroundDim applies). */
+  solidBackground: string | null;
+  textColor: string;
+  /** Soft shadow behind letters, for busy camera backgrounds. */
+  textShadow?: boolean;
+  style?: StyleProp<ViewStyle>;
+  onIndex?: (lines: IndexedLine[]) => void;
+};
+
+type Measured = { y: number | null; lines: BlockLayout['lines'] | null };
+
+const BlockText = memo(function BlockText({
+  block,
+  textStyle,
+  align,
+  onBlockLayout,
+  onBlockText,
+}: {
+  block: Block;
+  textStyle: StyleProp<import('react-native').TextStyle>;
+  align: 'auto' | 'center';
+  onBlockLayout: (key: string, y: number) => void;
+  onBlockText: (key: string, lines: BlockLayout['lines']) => void;
+}) {
+  const rtl = isRtl(block.text);
+  return (
+    <Text
+      allowFontScaling={false}
+      style={[
+        textStyle,
+        {
+          textAlign: align === 'center' ? 'center' : rtl ? 'right' : 'left',
+          writingDirection: rtl ? 'rtl' : 'ltr',
+        },
+        block.paragraphEnd ? null : styles.noGap,
+      ]}
+      onLayout={(e: LayoutChangeEvent) => onBlockLayout(block.key, e.nativeEvent.layout.y)}
+      onTextLayout={(e: TextLayoutEvent) =>
+        onBlockText(
+          block.key,
+          e.nativeEvent.lines.map((l) => ({ y: l.y, height: l.height, text: l.text })),
+        )
+      }
+    >
+      {block.text}
+    </Text>
+  );
+});
+
+/**
+ * Renders the script as paragraph blocks inside a clipped text area and
+ * moves them with a UI-thread transform. Text is never re-rendered per frame.
+ */
+export function PrompterView({
+  body,
+  layout,
+  wpm,
+  engine,
+  solidBackground,
+  textColor,
+  textShadow,
+  style,
+  onIndex,
+}: Props) {
+  const blocks = useMemo(() => splitIntoBlocks(body), [body]);
+  const totalWords = useMemo(() => blocks.reduce((n, b) => n + b.wordCount, 0), [blocks]);
+  const [area, setArea] = useState({ w: 0, h: 0 });
+  const measured = useRef(new Map<string, Measured>());
+  const contentHeight = useRef(0);
+  const index = useRef<IndexedLine[]>([]);
+  const pendingAnchor = useRef<number | null>(null);
+  const rebuildTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const guideY = (area.h * layout.guidePositionPct) / 100;
+  const lineHeightPx = layout.fontSize * layout.lineHeight;
+  const marginPx = (area.w * layout.marginHorizontalPct) / 100;
+
+  // When anything that changes line breaks is about to change, remember the word
+  // on the reading line so we can put it back there after the relayout.
+  const layoutKey = `${layout.fontSize}|${layout.lineHeight}|${layout.marginHorizontalPct}|${layout.textAlign}|${area.w}|${body.length}`;
+  const firstKey = useRef(true);
+  useLayoutEffect(() => {
+    if (firstKey.current) {
+      firstKey.current = false;
+      return;
+    }
+    if (index.current.length > 0 && pendingAnchor.current === null) {
+      pendingAnchor.current = wordAtOffset(index.current, engine.state.get().offset);
+    }
+  }, [layoutKey, engine]);
+
+  const rebuild = useCallback(() => {
+    const layouts: BlockLayout[] = [];
+    for (const b of blocks) {
+      const m = measured.current.get(b.key);
+      if (!m || m.y === null || m.lines === null) return; // not all measured yet
+      layouts.push({ y: m.y, wordStart: b.wordStart, wordCount: b.wordCount, lines: m.lines });
+    }
+    const lines = buildLineIndex(layouts);
+    index.current = lines;
+    const last = lines[lines.length - 1];
+    const maxOffset = last ? last.y : 0;
+    engine.configure({ contentHeight: contentHeight.current, totalWords, wpm, maxOffset });
+    if (pendingAnchor.current !== null) {
+      engine.setOffset(offsetForWord(lines, pendingAnchor.current));
+      pendingAnchor.current = null;
+    }
+    onIndex?.(lines);
+  }, [blocks, engine, totalWords, wpm, onIndex]);
+
+  const scheduleRebuild = useCallback(() => {
+    if (rebuildTimer.current) clearTimeout(rebuildTimer.current);
+    rebuildTimer.current = setTimeout(rebuild, REBUILD_DEBOUNCE_MS);
+  }, [rebuild]);
+
+  // Speed changes don't need a relayout.
+  useEffect(scheduleRebuild, [wpm, scheduleRebuild]);
+  useEffect(
+    () => () => {
+      if (rebuildTimer.current) clearTimeout(rebuildTimer.current);
+    },
+    [],
+  );
+
+  // Drop measurements of blocks that no longer exist.
+  useEffect(() => {
+    const keys = new Set(blocks.map((b) => b.key));
+    for (const k of measured.current.keys()) if (!keys.has(k)) measured.current.delete(k);
+  }, [blocks]);
+
+  const onBlockLayout = useCallback(
+    (key: string, y: number) => {
+      const m = measured.current.get(key) ?? { y: null, lines: null };
+      measured.current.set(key, { ...m, y });
+      scheduleRebuild();
+    },
+    [scheduleRebuild],
+  );
+  const onBlockText = useCallback(
+    (key: string, lines: BlockLayout['lines']) => {
+      const m = measured.current.get(key) ?? { y: null, lines: null };
+      measured.current.set(key, { ...m, lines });
+      scheduleRebuild();
+    },
+    [scheduleRebuild],
+  );
+
+  const textStyle = useMemo(
+    () => [
+      styles.text,
+      {
+        color: textColor,
+        fontSize: layout.fontSize,
+        lineHeight: lineHeightPx,
+        marginBottom: lineHeightPx * 0.6,
+      },
+      textShadow ? styles.shadow : null,
+    ],
+    [textColor, layout.fontSize, lineHeightPx, textShadow],
+  );
+
+  const engineState = engine.state;
+  const pinch = engine.pinchScale;
+  const animated = useAnimatedStyle(() => {
+    const s = pinch.value;
+    return { transform: [{ translateY: guideY - s * engineState.value.offset }, { scale: s }] };
+  }, [guideY]);
+
+  const bg = solidBackground ?? `rgba(0,0,0,${layout.backgroundDim})`;
+  const fadeColor = solidBackground ?? 'rgba(0,0,0,0)';
+  const dimTop = solidBackground ? withAlpha(solidBackground, 0.55) : 'rgba(0,0,0,0.45)';
+  const dimEnd = solidBackground ? withAlpha(solidBackground, 0) : 'rgba(0,0,0,0)';
+
+  return (
+    <View
+      style={[styles.area, { backgroundColor: bg }, style]}
+      onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      pointerEvents="none"
+    >
+      <View style={[StyleSheet.absoluteFill, layout.mirror ? styles.mirror : null]}>
+        <Animated.View
+          style={[styles.content, { paddingHorizontal: marginPx }, animated]}
+          onLayout={(e) => {
+            contentHeight.current = e.nativeEvent.layout.height;
+            scheduleRebuild();
+          }}
+        >
+          {blocks.map((b) => (
+            <BlockText
+              key={b.key}
+              block={b}
+              textStyle={textStyle}
+              align={layout.textAlign}
+              onBlockLayout={onBlockLayout}
+              onBlockText={onBlockText}
+            />
+          ))}
+        </Animated.View>
+      </View>
+
+      {/* Reading-position aid: dim what has passed the guide line (static, never per word). */}
+      {guideY > lineHeightPx ? (
+        <LinearGradient
+          colors={[dimTop, dimEnd]}
+          style={[styles.overlay, { top: 0, height: Math.max(0, guideY - lineHeightPx * 0.2) }]}
+        />
+      ) : null}
+      {layout.guideLine ? (
+        <View
+          style={[
+            styles.overlay,
+            styles.guide,
+            { top: guideY - lineHeightPx * 0.1, height: lineHeightPx * 1.2 },
+          ]}
+        />
+      ) : null}
+      <LinearGradient
+        colors={[fadeColor, withAlpha(fadeColor, 0)]}
+        style={[styles.overlay, { top: 0, height: EDGE_FADE }]}
+      />
+      <LinearGradient
+        colors={[withAlpha(fadeColor, 0), fadeColor]}
+        style={[styles.overlay, { bottom: 0, height: EDGE_FADE }]}
+      />
+    </View>
+  );
+}
+
+function withAlpha(color: string, alpha: number): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(color);
+  if (m?.[1]) {
+    const n = parseInt(m[1], 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+  }
+  const r = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/i.exec(color);
+  if (r) return `rgba(${r[1]},${r[2]},${r[3]},${alpha})`;
+  return color;
+}
+
+const styles = StyleSheet.create({
+  area: { overflow: 'hidden' },
+  content: { position: 'absolute', top: 0, left: 0, right: 0, transformOrigin: 'top' },
+  text: { fontWeight: '500' },
+  noGap: { marginBottom: 0 },
+  shadow: {
+    textShadowColor: 'rgba(0,0,0,0.85)',
+    textShadowRadius: 6,
+    textShadowOffset: { width: 0, height: 1 },
+  },
+  mirror: { transform: [{ scaleX: -1 }] },
+  overlay: { position: 'absolute', left: 0, right: 0 },
+  guide: {
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+  },
+});

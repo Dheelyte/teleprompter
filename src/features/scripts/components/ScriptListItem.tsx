@@ -8,7 +8,7 @@ import ReanimatedSwipeable, {
 import { MIN_TOUCH, fontSize, spacing, useTheme } from '@/ui';
 
 import type { ScriptSummary } from '../repository';
-import { DEFAULT_WPM, formatDuration, isRtl, readTimeMs } from '../text';
+import { DEFAULT_WPM, formatDuration, isRtl, readTimeMs } from '@/lib/text';
 
 type Props = {
   item: ScriptSummary;

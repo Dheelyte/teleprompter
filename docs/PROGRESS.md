@@ -4,9 +4,9 @@ _Last updated: 2026-12-21 (session 1)_
 
 ## Current stage
 
-**Stage 2: Prompter engine**, on branch `stage-2-prompter` from `main`.
+**Stage 3: Recording and review**, checkpoint 3a next, on branch `stage-3a-recording` from `main`.
 
-Stages 0 and 1 are done and merged locally to `main` (see assumption A1). Their device checks are waiting on Delight.
+Stages 0–2 are done and merged locally to `main` (see assumption A1). Their device checks are waiting on Delight.
 
 ## Done / in progress
 
@@ -14,8 +14,9 @@ Stages 0 and 1 are done and merged locally to `main` (see assumption A1). Their 
 | -------------------------- | ---------------------------------------------------------------- |
 | 0. Setup and device spikes | Done (code); device spikes pending (`docs/qa/stage-0-spikes.md`) |
 | 1. Scripts                 | Done; device checks pending (`docs/qa/stage-1-scripts.md`)       |
-| 2. Prompter engine         | In progress                                                      |
-| 3–7                        | Not started                                                      |
+| 2. Prompter engine         | Done; device checks pending (`docs/qa/stage-2-prompter.md`)      |
+| 3. Recording and review    | Next (3a, then 3b)                                               |
+| 4–7                        | Not started                                                      |
 
 ## Waiting on Delight
 
@@ -32,6 +33,7 @@ Stages 0 and 1 are done and merged locally to `main` (see assumption A1). Their 
 | W9  | **Decision:** where to host the remote flags JSON                    | Stage 0               | ADR 0004. Until then all flags stay off (compiled defaults).                                                                                                                                                                                                         |
 | W10 | **Decision:** remote control for glass rigs (Bluetooth clickers)     | Stage 2 (added early) | Default: not in v1.                                                                                                                                                                                                                                                  |
 | W11 | **Run the Stage 1 device checks** (long-script typing on the low-end Android) | Stage 1 | `docs/qa/stage-1-scripts.md`. |
+| W13 | **Run the Stage 2 device checks** (smoothness at 60/90/120 Hz, pinch, mirror) | Stage 2 | `docs/qa/stage-2-prompter.md`. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Flows: kill mid-edit, delete+undo, delete+restore. |
 
 ## Decisions
@@ -54,6 +56,11 @@ Stages 0 and 1 are done and merged locally to `main` (see assumption A1). Their 
 - **A11. "Export all"** produces one human-readable `.txt` (`===== Title =====` blocks) via the share sheet, so users can save it to Drive, email or WhatsApp.
 - **A12. Purge** of scripts deleted more than 30 days ago runs at each app launch.
 - **A13. Recording button** in the editor is visible but disabled until Stage 3.
+- **A14. Steppers, not sliders**, for prompter settings: no extra native dependency, precise, and fully accessible (adjustable role). Easy to swap later.
+- **A15. Pinch** shows a live scale on the UI thread and commits the new font size when the fingers lift (one re-render), then puts the same word back on the reading line.
+- **A16. Reduce Motion:** the control bar appears and disappears without animation. Scrolling itself is the feature the user starts, so it is not reduced. The 250 ms speed ramps stay, since they reduce motion jolts.
+- **A17. "Apply to: All scripts / This script only"** in the prompter settings: switching back to "All scripts" removes this script's overrides for every profile.
+- **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
 
@@ -150,6 +157,41 @@ Latest stable Expo SDK: **58** (`expo` 58.1.4; SDK 59 is `next`). React Native 0
 - The body input's alignment follows the script's direction when it opens; it doesn't flip live while typing.
 - `KeyboardAvoidingView` offset on iOS is a fixed estimate; check the editor toolbar isn't hidden by the keyboard.
 - Swipe actions are on the right only (swipe left to reveal), in both LTR and RTL.
+
+### 6. Questions for Delight
+- None new.
+
+---
+
+## Stage 2 report: Prompter engine (prompt-only mode)
+
+### 1. What was built
+- **Settings** (`src/features/settings/`): typed Reading/Layout/Recorder settings, the profile defaults from the plan, clamping of everything loaded (bad JSON, out-of-range or wrong-type values fall back safely), per-script overrides, and a repository over the `settings` table.
+- **Blocks** (`prompter/blocks.ts`): paragraphs, with long ones split by sentence (`Intl.Segmenter` or a punctuation fallback incl. CJK/Arabic marks), then by space.
+- **Line index** (`prompter/lineIndex.ts`): from `onLayout` + `onTextLayout`, each line's y and word range; rebuilt 120 ms after any layout change; used to keep the reading word on the guide line across font, spacing, margin, alignment and rotation changes.
+- **Scroll engine** (`prompter/scrollEngine.ts`, `usePrompterEngine.ts`): UI-thread frame callback, `px/s = (contentHeight / totalWords) × (wpm / 60)`, exponential ramp reaching ~95% in 250 ms for start, pause and speed changes, stop at the end. JS only sends commands.
+- **Renderer** (`PrompterView.tsx`): blocks inside a clipped area of any height/anchor, moved by a Reanimated transform; mirror via `scaleX: -1`; static gradient dimming above the reading line; optional guide band; top/bottom edge fades; optional text shadow for camera use (Stage 3).
+- **Gestures** (`usePrompterGestures.ts`, RNGH 3 hook API): tap to pause/resume, vertical drag to scrub, pinch to resize.
+- **Screen** (`PrompterScreen.tsx`, route `/prompter/[id]`): full-screen black, keep-awake, control bar that hides after 3 s, speed −/+ with live preview, restart, settings sheet over the live text, "All scripts / This script only", Lab frame counter in development builds.
+- **New dependency:** `expo-linear-gradient` (edge fades and the past-text dimmer as static overlays).
+
+### 2. Decisions
+- No new ADRs. Assumptions A14–A18.
+
+### 3. Tests
+- Jest: 10 suites, 106 tests. New: WPM→px/s (2), scroll engine (7: ramp timing, steady speed, ramp-down, end, dragging, long-gap clamp, zero dt), blocks (7), line index (4), settings model (11) and repository (4) incl. clamping of corrupted values, settings hook (3) incl. the regression below.
+- **Bug found by a test and fixed:** two quick settings changes (e.g. speed and text size) could lose one of the saves. Saves now keep one pending write per target.
+- Maestro: `.maestro/prompter-play-pause-speed.yaml` (open, play, pause, change speed, open settings, close). Not run here (W12).
+
+### 4. Device checks
+- `docs/qa/stage-2-prompter.md` (W13): smoothness at 60 and 90/120 Hz with `dumpsys gfxinfo`, controls, pinch on a long script, mirror.
+
+### 5. Known issues and risks
+- **Nothing in this stage has run on a device or emulator.** Reanimated/RNGH behaviour (gesture composition, `transformOrigin`, `modify` on an object shared value each frame) is written against the current type definitions but unverified at runtime.
+- Each frame writes a small object shared value; if the low-end Android shows dropped frames, the fallback is separate numeric shared values.
+- Very long scripts render every block (no virtualisation). 10,000 words ≈ 60–80 blocks. If memory or first layout is slow on the low-end Android, the next step is rendering only blocks near the viewport, using the line index.
+- Pinch commits on release: there may be a one-frame jump while the new font size lays out.
+- Glass-rig users can't reach the screen (W10).
 
 ### 6. Questions for Delight
 - None new.
