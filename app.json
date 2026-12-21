@@ -41,15 +41,6 @@
       "expo-sharing",
       "expo-video",
       [
-        "expo-camera",
-        {
-          "cameraPermission": "Teleprompter uses the camera to record you while your script scrolls on screen. Videos stay on your phone unless you share them.",
-          "microphonePermission": "Teleprompter uses the microphone to record sound with your videos and, if you turn on voice scrolling, to follow along as you read.",
-          "recordAudioAndroid": true,
-          "barcodeScannerEnabled": false
-        }
-      ],
-      [
         "expo-media-library",
         {
           "photosPermission": "Teleprompter needs access to your photo library to save your videos there.",
