@@ -61,7 +61,7 @@ export function useRecorder(opts: Options) {
     charging: false,
   });
   const prevName = useRef<RecState['name']>(state.name);
-  const take = useRef<{ id: string; camera: CameraFacing } | null>(null);
+  const take = useRef<{ id: string; camera: CameraFacing; startedAt: number | null } | null>(null);
   const autoStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Breadcrumb for every transition: state names only.
@@ -166,7 +166,7 @@ export function useRecorder(opts: Options) {
       return;
     }
     const id = Crypto.randomUUID();
-    take.current = { id, camera: recCamera };
+    take.current = { id, camera: recCamera, startedAt: null };
     void ScreenOrientation.getOrientationLockAsync()
       .then(() => ScreenOrientation.getOrientationAsync())
       .then((o) => ScreenOrientation.lockAsync(toLock(o)))
@@ -181,7 +181,11 @@ export function useRecorder(opts: Options) {
         maxFileSizeBytes: freeBytes === null ? undefined : maxFileSizeBytes(freeBytes),
       },
       {
-        onStarted: () => dispatch({ type: 'RECORDING_STARTED', at: Date.now() }),
+        onStarted: () => {
+          const at = Date.now();
+          if (take.current) take.current.startedAt = at;
+          dispatch({ type: 'RECORDING_STARTED', at });
+        },
         onFinished: (uri) => {
           const at = Date.now();
           const current = take.current;
@@ -192,7 +196,7 @@ export function useRecorder(opts: Options) {
             id: current.id,
             tempUri: uri,
             scriptId,
-            durationMs: 0,
+            durationMs: current.startedAt === null ? 0 : Math.max(0, at - current.startedAt),
             camera: current.camera,
             createdAt: at,
           })
@@ -225,17 +229,14 @@ export function useRecorder(opts: Options) {
     void cameraRef.current?.stopRecording().catch(() => logger.warn('stop_failed'));
   }, [isStopping, cameraRef]);
 
-  // Record the final duration once the take reaches review.
+  const reviewDuration = state.name === 'review' ? state.durationMs : null;
   useEffect(() => {
-    if (state.name !== 'review') return;
+    if (reviewDuration === null) return;
     analytics.track({
       name: 'recording_completed',
-      durationBucket: durationBucket(state.durationMs),
+      durationBucket: durationBucket(reviewDuration),
     });
-    const id = idFromReview(state.fileUri);
-    if (id)
-      void db.run('UPDATE recordings SET duration_ms = ? WHERE id = ?', [state.durationMs, id]);
-  }, [state, db]);
+  }, [reviewDuration]);
 
   // App to background or a call: stop and keep what was recorded.
   useEffect(() => {
@@ -279,11 +280,6 @@ export function useRecorder(opts: Options) {
     stop,
     scheduleAutoStop,
   };
-}
-
-function idFromReview(uri: string): string | null {
-  const m = /\/([0-9a-f-]{36})\.mp4$/i.exec(uri);
-  return m?.[1] ?? null;
 }
 
 function toLock(o: ScreenOrientation.Orientation): ScreenOrientation.OrientationLock {

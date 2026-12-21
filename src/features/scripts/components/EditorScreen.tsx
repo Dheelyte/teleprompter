@@ -19,9 +19,9 @@ import { useScriptEditor } from '../hooks';
 import { pickTextFile, readClipboardText, shareTextFile } from '../io';
 import { DEFAULT_WPM, formatDuration, isRtl, readTimeMs } from '@/lib/text';
 
-type Props = { id: string };
+type Props = { id: string; extra?: React.ReactNode };
 
-export function EditorScreen({ id }: Props) {
+export function EditorScreen({ id, extra }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -141,6 +141,7 @@ export function EditorScreen({ id }: Props) {
             {stats}
           </Text>
         </View>
+        {extra}
       </View>
       <TextInput
         key={bodyVersion}

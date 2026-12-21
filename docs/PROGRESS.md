@@ -4,7 +4,7 @@ _Last updated: 2026-12-21 (session 1)_
 
 ## Current stage
 
-**Stage 3: Recording and review**, checkpoint 3b next, on branch `stage-3b-files-review` from `main`.
+**Stage 4: Beta builds** next, on branch `stage-4-beta` from `main`.
 
 Stages 0–2 are done and merged locally to `main` (see assumption A1). Their device checks are waiting on Delight.
 
@@ -15,7 +15,7 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 | 0. Setup and device spikes | Done (code); device spikes pending (`docs/qa/stage-0-spikes.md`) |
 | 1. Scripts                 | Done; device checks pending (`docs/qa/stage-1-scripts.md`)       |
 | 2. Prompter engine         | Done; device checks pending (`docs/qa/stage-2-prompter.md`)      |
-| 3. Recording and review    | 3a done (device checks pending); 3b next                         |
+| 3. Recording and review    | Done (3a + 3b); device checks pending (`docs/qa/stage-3-recording.md`) |
 | 4–7                        | Not started                                                      |
 
 ## Waiting on Delight
@@ -36,6 +36,7 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 | W13 | **Run the Stage 2 device checks** (smoothness at 60/90/120 Hz, pinch, mirror) | Stage 2 | `docs/qa/stage-2-prompter.md`. |
 | W14 | **Run the Stage 3 device checks** (permissions, layouts, interruptions, 10-minute take) | Stage 3a | `docs/qa/stage-3-recording.md`. |
 | W15 | **Decision:** front-camera video mirrored when saved? Max length / default quality? | Stage 3 | Defaults: not mirrored; 1080p30, limited only by storage. |
+| W16 | **First iOS build check** of the local `modules/exclude-from-backup` Swift module (part of the first dev build, W2) | Stage 3b | If it fails to compile, recordings still work; only the iCloud-backup exclusion is lost. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Flows: kill mid-edit, delete+undo, delete+restore. |
 
 ## Decisions
@@ -67,6 +68,11 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 - **A21. Remaining recording time** is estimated from free space with conservative H.264 bitrates (1080p30 ≈ 2.2 MB/s) and a 150 MB reserve; the recorder also gets a file-size limit so the take is finalised before the disk fills.
 - **A22. Leftover takes from a crash:** files that play are kept and listed (with no script) rather than deleted; only unplayable leftovers are removed and logged. This leans toward "never lose the user's work".
 - **A23. Countdown choice** cycles 0/3/5/10 s from a button on the recorder and is saved as a reading setting.
+- **A24. Gallery permission** is requested write-only for video (`requestPermissionsAsync(true, ['video'])`): the app never reads the user's photos.
+- **A25. Gallery album** is named after the app (`expoConfig.name`). A new album is created by copying the file, so the app's copy stays until the user decides.
+- **A26. "After saving to the gallery: Ask / Remove app copy / Keep both"** and "Stop 2 s after the script ends" live at the top of the Recordings screen (there's no app Settings screen yet; Stage 6 can move them).
+- **A27. App to background** (incl. an incoming call, Control Centre excepted on iOS where the app stays active) stops the take and keeps it; a running countdown is cancelled.
+- **A28. Backups:** Android Auto Backup keeps the database and settings and excludes `files/recordings/` (otherwise large videos exceed the 25 MB quota and Android skips the whole backup). iOS marks the recordings folder and each file excluded from iCloud backup through a ~20-line local Expo module (no third-party dependency).
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -231,3 +237,33 @@ Latest stable Expo SDK: **58** (`expo` 58.1.4; SDK 59 is `next`). React Native 0
 
 ### 6. Questions for Delight
 - W15 (mirroring and quality defaults); defaults applied meanwhile.
+
+## Stage 3b report: Files, storage, interruptions and review
+
+### 1. What was built
+- **Review** (`ReviewPanel.tsx`): expo-video playback, Save to gallery (photo permission asked only here, new `Asset`/`Album` API, album named after the app), Share (system sheet, `video/mp4`), Delete with confirmation (gallery copies untouched), Re-record. After a confirmed save, offers to remove the app's copy with "Remember my choice".
+- **Storage rules** (`takeActions.ts`): the app's copy is removed only if the gallery asset id is recorded *and* the asset still exists; the row is updated before the file is deleted, so a failure leaves a file the launch sweep re-adopts.
+- **Recordings screen** (`/recordings`, and `/recordings?scriptId=` per script, linked from the editor as "N recordings"): every take with date, length, size and script (or "Script deleted"), total space used, select + bulk delete, and the storage/auto-stop settings. Detail route `/recording/[id]` reuses the review.
+- **Interruptions:** app to background/call → stop and keep, message on the review; camera taken by another app → error with Retry (from 3a); storage running out → stop and keep, plus a recorder file-size limit.
+- **Backups:** Android config plugin `plugins/withBackupRules.js` (exclude `recordings/`, keep the DB); iOS local module `modules/exclude-from-backup`.
+- Duration is now written with the row when the take is finalised (removed a race with the review screen).
+- No new npm dependencies. One local native module (Swift, iOS only).
+
+### 2. Decisions
+- No new ADRs. Assumptions A24–A28.
+
+### 3. Tests
+- Jest: 17 suites, 161 tests (all pass). New: gallery save (permission only on save, no double save, re-save after the gallery copy is gone, refusal/failure leave the row unchanged), app-copy removal (never before a confirmed save, not if the asset vanished), delete and bulk delete, sizes (10); Android backup rules (2).
+- `expo config --type introspect` shows the manifest attributes; `expo-doctor` 20/20; autolinking finds the local module.
+- Maestro: `.maestro/recordings-save-delete.yaml`. Not run here (W12).
+
+### 4. Device checks
+- `docs/qa/stage-3-recording.md` items 17–25 (W14), including the 10-minute recording.
+
+### 5. Known issues and risks
+- **Nothing has run on a device.** Gallery save on Android (album creation via `Album.create(name, [fileUri], false)`) and the iOS module are unverified until the first dev build (W2, W16).
+- If the user deletes the take in the gallery app *after* removing the app's copy, the row stays with "Only in gallery" and no playable file. The Recordings list still shows it so they can delete it; we don't poll the gallery.
+- ADR 0001's provisional choice (VisionCamera) still stands; the expo-camera adapter is kept until the Stage 0 spikes (W6) confirm, and must be removed before the first beta (Stage 4).
+
+### 6. Questions for Delight
+- None new (W15 still open).

@@ -10,11 +10,16 @@ export default function Home() {
   return (
     <LibraryScreen
       labLink={
-        LAB_ENABLED ? (
-          <Link href="/lab" asChild>
-            <Button label={t('home.openLab')} variant="secondary" />
+        <>
+          <Link href="/recordings" asChild>
+            <Button label={t('recordings.open')} variant="secondary" testID="open-recordings" />
           </Link>
-        ) : null
+          {LAB_ENABLED ? (
+            <Link href="/lab" asChild>
+              <Button label={t('home.openLab')} variant="secondary" />
+            </Link>
+          ) : null}
+        </>
       }
     />
   );
