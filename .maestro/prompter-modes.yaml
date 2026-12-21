@@ -1,0 +1,26 @@
+appId: com.placeholder.teleprompter
+name: Prompter - Manual / Auto modes (Voice hidden while its flag is off)
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: add-sample
+- tapOn:
+    id: prompt-only
+- assertVisible:
+    id: mode-auto
+- assertNotVisible:
+    id: mode-voice
+- tapOn:
+    id: mode-manual
+- assertNotVisible:
+    id: speed-up
+- assertNotVisible:
+    id: prompter-play
+- assertVisible: 'Drag the text to move'
+- tapOn:
+    id: mode-auto
+- assertVisible:
+    id: speed-up
+- assertVisible:
+    id: prompter-play

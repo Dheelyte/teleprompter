@@ -1,12 +1,12 @@
 # Progress
 
-_Last updated: 2026-12-21 (session 1)_
+_Last updated: 2026-12-21 (session 2)_
 
 ## Current stage
 
-**Stage 5: Voice-paced scrolling** (behind the feature flag), checkpoint 5a next, on branch `stage-5a-voice` from `main`.
+**Stage 6: Polish** next, on branch `stage-6-polish` from `main`.
 
-Stages 0–2 are done and merged locally to `main` (see assumption A1). Their device checks are waiting on Delight.
+Stages 0–5 are done and merged locally to `main` (see assumption A1). All device checks are waiting on Delight. Voice mode is built and hidden behind its flags until the go/no-go (W22).
 
 ## Done / in progress
 
@@ -17,7 +17,8 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 | 2. Prompter engine         | Done; device checks pending (`docs/qa/stage-2-prompter.md`)      |
 | 3. Recording and review    | Done (3a + 3b); device checks pending (`docs/qa/stage-3-recording.md`) |
 | 4. Internal beta           | Done (code); builds and uploads waiting on W2–W4, W7, W20         |
-| 5–7                        | Not started                                                      |
+| 5. Voice-paced scrolling   | Done (code, flags off); go/no-go and real-speaker timelines pending (W22, W23) |
+| 6–7                        | Not started                                                      |
 
 ## Waiting on Delight
 
@@ -42,7 +43,10 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 | W18 | **Decision (Stage 4):** crash-reporting plan. If yes: create a Sentry project, put the DSN in EAS env `EXPO_PUBLIC_SENTRY_DSN` (preview/beta), install a dev build, tap Lab → "Send Sentry test event", and we review the event JSON together | Stage 4 | Default: off. Scrubbing is in place and tested. |
 | W19 | **Feedback email address** for "Send feedback" (`expo.extra.feedbackEmail` in `app.json`) | Stage 4 | Button hidden while empty. |
 | W20 | **First beta builds and upload** (needs W2–W4, W7): `eas build --profile beta --platform all`, then upload to TestFlight internal and the Play internal track (`eas submit --profile beta` is blocked for me by the deny rules; it's yours). Release notes: `docs/release-notes/0.1.0.md`; tester guide: `docs/tester-guide.md` | Stage 4 | Ready. |
-| W21 | **Camera library final pick** from the Stage 0 spikes (W6). The other library must be removed before the first beta: branch `prep/remove-expo-camera` does it for the provisional pick (VisionCamera) | Stage 4 | VisionCamera (ADR 0001, provisional). |
+| W22 | **Voice go/no-go** on every test phone, plus the Option A check while recording (ADR 0003) | Stage 5 | `docs/qa/stage-5-voice.md`. Flags stay off until you decide. |
+| W23 | **Real readings for the replay harness**: Lab → Voice timeline, several speakers incl. Nigerian English | Stage 5 | Send the exported JSON files; I add them to `__fixtures__` and tune. |
+| W24 | **Decisions (Stage 5):** on-device only or allow cloud recognition with disclosure; voice languages at launch; a **legal check on patents** covering voice-tracked teleprompters before any public release | Stage 5 | Defaults: on-device only, English, flags off. |
+| W21 | **Camera library final pick** from the Stage 0 spikes (W6) | Stage 4 | expo-camera was removed in Stage 4 as the plan requires before the first beta (VisionCamera, ADR 0001). To run the Stage 0 spikes with both libraries, build the `spikes-both-cameras` git tag. If the spikes favour expo-camera, I'll swap the adapter back. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Flows: kill mid-edit, delete+undo, delete+restore. |
 
 ## Decisions
@@ -79,6 +83,11 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 - **A26. "After saving to the gallery: Ask / Remove app copy / Keep both"** and "Stop 2 s after the script ends" live at the top of the Recordings screen (there's no app Settings screen yet; Stage 6 can move them).
 - **A27. App to background** (incl. an incoming call, Control Centre excepted on iOS where the app stays active) stops the take and keeps it; a running countdown is cancelled.
 - **A28. Backups:** Android Auto Backup keeps the database and settings and excludes `files/recordings/` (otherwise large videos exceed the 25 MB quota and Android skips the whole backup). iOS marks the recordings folder and each file excluded from iCloud backup through a ~20-line local Expo module (no third-party dependency).
+- **A29. Voice mode audio is Option A** (system recogniser next to the camera, on-device only), per ADR 0003, until the device results say otherwise.
+- **A30. Voice in the recorder** offers Auto and Voice only (no Manual: the recorder has no drag-to-scroll). A saved "Manual" means Auto there.
+- **A31. Voice fallback** switches to Auto for the rest of that screen visit and keeps the saved choice, so Voice is tried again next time. Mid-recording, Auto scrolling takes over from the current position; the take continues.
+- **A32. Voice locale:** the device's own English variant if its on-device model is installed (e.g. en-NG), else en-US, en-GB or any English. Without an on-device English model, Voice explains how to download one and falls back to Auto. We never fall back to cloud recognition.
+- **A33. Matcher fixtures are synthetic** until real readings arrive (W23); they are labelled `"synthetic": true` and their ground truth comes from how they were generated.
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -298,3 +307,45 @@ Latest stable Expo SDK: **58** (`expo` 58.1.4; SDK 59 is `next`). React Native 0
 
 ### 6. Questions for Delight
 - W17–W21.
+
+## Stage 4 follow-up: camera library removed
+
+The plan says to remove the unused camera library before the first beta "using whatever evidence exists by then". Leaving it on an unmerged branch risked a beta shipping both, so I merged the removal of expo-camera (VisionCamera stays, ADR 0001). The commit before it is tagged `spikes-both-cameras`, so the Stage 0 spikes can still compare both libraries (W21).
+
+## Stage 5 report: Voice-paced scrolling (behind the flags)
+
+### 1. What was built
+- **5a. Audio design:** ADR `0003-voice-audio`: Option A (system recogniser alongside the camera, on-device only), with effort, size, licence and older-OS comparisons against Option B. Option B is not built (plan: only if the device results show A failing while recording). The two flags (`voicePromptOnly`, `voiceRecording`) were already separate.
+- **Speech adapter** (`voice/speech/`): `expo-speech-recognition` with `requiresOnDeviceRecognition`, continuous interim results, contextual strings from the script, and an iOS audio session shared with the camera (`playAndRecord` + `mixWithOthers`, `videoRecording` mode while recording). A session manager restarts the recogniser on silence or time limits (numbered sessions) and ends voice mode on errors a restart can't fix (permission, language, busy microphone, repeated errors).
+- **5b. Matcher** (`voice/matcher.ts`, `voice/normalize.ts`): plain TypeScript.
+  - Normalisation, the same on both sides: lowercase, NFKD without accents, punctuation stripped, contractions expanded, numbers as digits whether written or spoken ("2026" = "twenty twenty six" = "two thousand and twenty six"), and a short homophone table.
+  - Tokens keep their display word index, consistent with the prompter's line index (new `splitWords`, same segmenter as `countWords`).
+  - Search: the newest partial's last 3–6 tokens are aligned (Levenshtein ratio + phonetic key, gap costs) against positions in a window 5 back / 40 ahead, with a distance penalty. If nothing matches, a wider window is searched with a stricter threshold, for skips and re-reads.
+  - Advance only above the threshold; position held during ad-libs, with `lost` after 4 s ("Listening…"), and `silent` holds still. Every threshold is a named constant.
+- **Replay harness** (`voice/replay.ts`) with five synthetic fixtures (steady reading, restarts every 12 words, misrecognitions and spoken numbers, a 16-word ad-lib, a 35-word skip). **Lab → Voice timeline** records real readings and exports them in the same format (W23).
+- **Scroll engine follow mode:** a critically damped spring on the UI thread (~99% settled in 600 ms, no overshoot, stable at 30–120 Hz). Only the target offset crosses from JS. A drag in voice mode re-syncs the matcher.
+- **5c. Interface:** Manual / Auto / Voice toggle in prompt-only mode (Auto / Voice in the recorder); "Following your voice" / "Listening…" badge, which re-renders on its own and never re-renders the text; fallback to Auto with a clear message for each failure, never blocking recording; `voice_session_ended` analytics with the duration bucket and the lost-tracking count only, never transcripts. Lab → Flags turns the flags on for testing.
+- **Found and fixed on the way:** `initFlags` was never called at launch, so cached remote flags would never have applied. Flags now load from a file cache at startup (URL from `EXPO_PUBLIC_FLAGS_URL`, W9). `scrollMode` existed in settings since Stage 2 but no screen used it.
+- No new dependencies.
+
+### 2. Decisions
+- ADR 0003 (provisional). **Disagreement with the plan:** it asks for a preliminary ADR `0002-voice-audio` after the Stage 0 results and an ADR `0003-voice-audio` in Stage 5, both on the same subject. I wrote only 0003 and will update it when the results arrive, to avoid two ADRs that could disagree. Number 0002 stays unused.
+- Assumptions A29–A33.
+
+### 3. Tests
+- Jest: 23 suites, 250 tests (all pass). Voice: 77 (normaliser 13; matcher 44 covering skipped words, repeated phrases, re-reading, ad-libs, numbers, homophones, contractions, accents, restarts, partial revisions, very short and 10,000-word scripts; replay 8, including ≥90% accuracy on every fixture and recovery after the ad-lib; session manager 8; locale choice 3; timeline recorder 1). Follow mode: 5 engine tests.
+- Tests caught two real bugs: "nineteen oh five" folded to 190005, and the follow spring settled too slowly at real frame rates. Both are fixed.
+- Coverage of the voice logic: 98% statements.
+- Maestro: `.maestro/prompter-modes.yaml` (Manual hides the speed controls; Voice hidden while its flag is off). Not run here (W12).
+
+### 4. Device checks
+- `docs/qa/stage-5-voice.md`: go/no-go criteria (W22), real-speaker timelines (W23), and the Option A check while recording.
+
+### 5. Known issues and risks
+- **Accuracy on real speech is unmeasured.** The fixtures are synthetic. Thresholds will need tuning on real timelines, especially for Nigerian English accents and recogniser behaviour on each phone.
+- Android phones below API 31 have no on-device recogniser API, so Voice falls back there (ADR 0003).
+- Many Android phones may not let the camera and the recogniser share the microphone. If so, Voice ships in prompt-only mode first (flag `voiceRecording` stays off).
+- iOS recogniser sessions have time limits; restarts may lose a word or two at each boundary. The matcher tolerates this, but it's unverified on devices.
+
+### 6. Questions for Delight
+- W22–W24.

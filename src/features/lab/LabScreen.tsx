@@ -27,7 +27,9 @@ import {
 } from './crashMarker';
 import { clearLabLog, formatLabLog, labLog, subscribeLabLog, type LabEvent } from './eventLog';
 import { ScrollingText } from './ScrollingText';
+import { FlagsSection } from './FlagsSection';
 import { SeedSection } from './SeedSection';
+import { VoiceTimelineSection } from './VoiceTimelineSection';
 
 type Choice<T> = { label: string; value: T };
 
@@ -416,6 +418,12 @@ export function LabScreen() {
       <Text style={{ color: colors.text }}>
         {t('lab.activeMic')}: {t('lab.activeMicUnknown')}
       </Text>
+
+      <Text style={[styles.h2, { color: colors.text }]}>Flags</Text>
+      <FlagsSection />
+
+      <Text style={[styles.h2, { color: colors.text }]}>Voice timeline (Stage 5)</Text>
+      <VoiceTimelineSection />
 
       <Text style={[styles.h2, { color: colors.text }]}>Crash reporting</Text>
       <SentryTestButton />

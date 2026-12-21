@@ -48,7 +48,7 @@ const CJK_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
 export const CJK_CHARS_PER_WORD = 1.5;
 
 type SegmenterLike = {
-  segment(input: string): Iterable<{ isWordLike?: boolean }>;
+  segment(input: string): Iterable<{ isWordLike?: boolean; segment?: string }>;
 };
 
 function getSegmenter(): SegmenterLike | null {
@@ -89,6 +89,25 @@ export function estimateWords(text: string): number {
   const rest = text.replace(CJK_RE, ' ');
   const tokens = rest.split(/\s+/).filter((t) => /[\p{L}\p{N}]/u.test(t)).length;
   return tokens + Math.ceil(cjkChars / CJK_CHARS_PER_WORD);
+}
+
+/**
+ * The words of `text`, split exactly as `countWords` counts them (so word
+ * indexes agree with the prompter's line index). Without Intl.Segmenter,
+ * whitespace tokens; CJK runs then stay inside their token (voice mode is
+ * English-only at launch).
+ */
+export function splitWords(
+  text: string,
+  segmenter: SegmenterLike | null = defaultSegmenter(),
+): string[] {
+  if (!text.trim()) return [];
+  if (segmenter) {
+    const out: string[] = [];
+    for (const seg of segmenter.segment(text)) if (seg.isWordLike) out.push(seg.segment ?? '');
+    return out;
+  }
+  return text.split(/\s+/).filter((t) => /[\p{L}\p{N}]/u.test(t));
 }
 
 export const DEFAULT_WPM = 140;

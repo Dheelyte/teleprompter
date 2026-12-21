@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "name": "synthetic-skip-ahead",
+  "locale": "en",
+  "note": "Synthetic: the reader skips about 35 words ahead.",
+  "synthetic": true,
+  "script": "Good morning everyone, and thank you for coming. Today I want to talk about why small teams ship better products. In 2026 we launched three apps with only five people. We didn't have a big budget, but we had focus.\n\nFirst, we said no to almost everything. Every feature had to earn its place. Second, we talked to our users every single week. Their feedback shaped the roadmap more than any meeting did. Third, we kept our tools simple, so anyone could fix anything.\n\nThe result was not perfect, but it was ours. Thank you for listening, and thank you for your questions.",
+  "events": [
+    {
+      "t": 941,
+      "text": "Good",
+      "session": 0
+    },
+    {
+      "t": 1306,
+      "text": "Good morn",
+      "session": 0
+    },
+    {
+      "t": 1426,
+      "text": "Good morning",
+      "session": 0
+    },
+    {
+      "t": 1839,
+      "text": "Good morning everyone",
+      "session": 0
+    },
+    {
+      "t": 2217,
+      "text": "Good morning everyone and",
+      "session": 0
+    },
+    {
+      "t": 2630,
+      "text": "Good morning everyone and thank",
+      "session": 0
+    },
+    {
+      "t": 3006,
+      "text": "Good morning everyone and thank you",
+      "session": 0
+    },
+    {
+      "t": 3359,
+      "text": "Good morning everyone and thank you for",
+      "session": 0
+    },
+    {
+      "t": 3693,
+      "text": "Good morning everyone and thank you for comi",
+      "session": 0
+    },
+    {
+      "t": 3813,
+      "text": "Good morning everyone and thank you for coming",
+      "session": 0
+    },
+    {
+      "t": 4262,
+      "text": "Good morning everyone and thank you for coming Today",
+      "session": 0
+    },
+    {
+      "t": 4630,
+      "text": "Good morning everyone and thank you for coming Today i",
+      "session": 0
+    },
+    {
+      "t": 5138,
+      "text": "Good morning everyone and thank you for coming Today i want",
+      "session": 0
+    },
+    {
+      "t": 5521,
+      "text": "Good morning everyone and thank you for coming Today i want to",
+      "session": 0
+    },
+    {
+      "t": 5872,
+      "text": "Good morning everyone and thank you for coming Today i want to talk",
+      "session": 0
+    },
+    {
+      "t": 6277,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about",
+      "session": 0
+    },
+    {
+      "t": 6669,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why",
+      "session": 0
+    },
+    {
+      "t": 7093,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small",
+      "session": 0
+    },
+    {
+      "t": 7493,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams",
+      "session": 0
+    },
+    {
+      "t": 8003,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship",
+      "session": 0
+    },
+    {
+      "t": 8403,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better",
+      "session": 0
+    },
+    {
+      "t": 8709,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better prod",
+      "session": 0
+    },
+    {
+      "t": 8829,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products",
+      "session": 0
+    },
+    {
+      "t": 9216,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in",
+      "session": 0
+    },
+    {
+      "t": 9650,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026",
+      "session": 0
+    },
+    {
+      "t": 10154,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we",
+      "session": 0
+    },
+    {
+      "t": 10656,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched",
+      "session": 0
+    },
+    {
+      "t": 11085,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three",
+      "session": 0
+    },
+    {
+      "t": 11513,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps",
+      "session": 0
+    },
+    {
+      "t": 11943,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with",
+      "session": 0
+    },
+    {
+      "t": 12413,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only",
+      "session": 0
+    },
+    {
+      "t": 12777,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five",
+      "session": 0
+    },
+    {
+      "t": 13132,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people",
+      "session": 0
+    },
+    {
+      "t": 13585,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we",
+      "session": 0
+    },
+    {
+      "t": 14042,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't",
+      "session": 0
+    },
+    {
+      "t": 14394,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have",
+      "session": 0
+    },
+    {
+      "t": 14790,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a",
+      "session": 0
+    },
+    {
+      "t": 15190,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big",
+      "session": 0
+    },
+    {
+      "t": 15602,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget",
+      "session": 0
+    },
+    {
+      "t": 16040,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but",
+      "session": 0
+    },
+    {
+      "t": 16524,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we",
+      "session": 0
+    },
+    {
+      "t": 16992,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had",
+      "session": 0
+    },
+    {
+      "t": 17436,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus",
+      "session": 0
+    },
+    {
+      "t": 17795,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First",
+      "session": 0
+    },
+    {
+      "t": 18168,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we",
+      "session": 0
+    },
+    {
+      "t": 18649,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said",
+      "session": 0
+    },
+    {
+      "t": 19036,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no",
+      "session": 0
+    },
+    {
+      "t": 19525,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to",
+      "session": 0
+    },
+    {
+      "t": 19956,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost",
+      "session": 0
+    },
+    {
+      "t": 20346,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost ever",
+      "session": 0
+    },
+    {
+      "t": 20466,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything",
+      "session": 0
+    },
+    {
+      "t": 20939,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every",
+      "session": 0
+    },
+    {
+      "t": 21181,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feat",
+      "session": 0
+    },
+    {
+      "t": 21301,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature",
+      "session": 0
+    },
+    {
+      "t": 21754,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had",
+      "session": 0
+    },
+    {
+      "t": 22256,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to",
+      "session": 0
+    },
+    {
+      "t": 22670,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn",
+      "session": 0
+    },
+    {
+      "t": 23127,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its",
+      "session": 0
+    },
+    {
+      "t": 23485,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place",
+      "session": 0
+    },
+    {
+      "t": 23920,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second",
+      "session": 0
+    },
+    {
+      "t": 24414,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we",
+      "session": 0
+    },
+    {
+      "t": 24749,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talk",
+      "session": 0
+    },
+    {
+      "t": 24869,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked",
+      "session": 0
+    },
+    {
+      "t": 25257,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to",
+      "session": 0
+    },
+    {
+      "t": 25714,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our",
+      "session": 0
+    },
+    {
+      "t": 26180,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users",
+      "session": 0
+    },
+    {
+      "t": 28188,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for",
+      "session": 0
+    },
+    {
+      "t": 28671,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for listening",
+      "session": 0
+    },
+    {
+      "t": 29102,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for listening and",
+      "session": 0
+    },
+    {
+      "t": 29526,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for listening and thank",
+      "session": 0
+    },
+    {
+      "t": 29913,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for listening and thank you",
+      "session": 0
+    },
+    {
+      "t": 30399,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for listening and thank you for",
+      "session": 0
+    },
+    {
+      "t": 30909,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for listening and thank you for your",
+      "session": 0
+    },
+    {
+      "t": 31225,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for listening and thank you for your ques",
+      "session": 0
+    },
+    {
+      "t": 31345,
+      "text": "Good morning everyone and thank you for coming Today i want to talk about why small teams ship better products in 2026 we launched three apps with only five people we didn't have a big budget but we had focus First we said no to almost everything Every feature had to earn its place Second we talked to our users for listening and thank you for your questions",
+      "session": 0
+    }
+  ],
+  "checks": [
+    {
+      "t": 2617,
+      "word": 3
+    },
+    {
+      "t": 3759,
+      "word": 6
+    },
+    {
+      "t": 5030,
+      "word": 9
+    },
+    {
+      "t": 6272,
+      "word": 12
+    },
+    {
+      "t": 7493,
+      "word": 15
+    },
+    {
+      "t": 8803,
+      "word": 18
+    },
+    {
+      "t": 10050,
+      "word": 21
+    },
+    {
+      "t": 11485,
+      "word": 24
+    },
+    {
+      "t": 12813,
+      "word": 27
+    },
+    {
+      "t": 13985,
+      "word": 30
+    },
+    {
+      "t": 15190,
+      "word": 33
+    },
+    {
+      "t": 16440,
+      "word": 36
+    },
+    {
+      "t": 17836,
+      "word": 39
+    },
+    {
+      "t": 19049,
+      "word": 42
+    },
+    {
+      "t": 20356,
+      "word": 45
+    },
+    {
+      "t": 21701,
+      "word": 48
+    },
+    {
+      "t": 23070,
+      "word": 51
+    },
+    {
+      "t": 24320,
+      "word": 54
+    },
+    {
+      "t": 25657,
+      "word": 57
+    },
+    {
+      "t": 28588,
+      "word": 95
+    },
+    {
+      "t": 29926,
+      "word": 98
+    },
+    {
+      "t": 31309,
+      "word": 101
+    }
+  ]
+}

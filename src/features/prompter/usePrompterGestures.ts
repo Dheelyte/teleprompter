@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import {
   useExclusiveGestures,
   usePanGesture,
@@ -23,8 +24,11 @@ export function usePrompterGestures(opts: {
   onTap: () => void;
   onInteract: () => void;
   onPinchEnd: (newFontSize: number) => void;
+  /** After a drag, with the new offset (voice mode re-syncs its position). */
+  onScrubEnd?: (offset: number) => void;
 }) {
-  const { engine, fontSize, onTap, onInteract, onPinchEnd } = opts;
+  const { engine, fontSize, onTap, onInteract, onPinchEnd, onScrubEnd } = opts;
+  const scrubEnd = useCallback((offset: number) => onScrubEnd?.(offset), [onScrubEnd]);
   const state = engine.state;
   const scale = engine.pinchScale;
   const startOffset = useSharedValue(0);
@@ -67,8 +71,11 @@ export function usePrompterGestures(opts: {
       state.modify((s) => {
         'worklet';
         s.dragging = false;
+        // In voice mode, stay where the user dragged to.
+        s.followTarget = s.offset;
         return s;
       });
+      scheduleOnRN(scrubEnd, state.value.offset);
     },
   });
 

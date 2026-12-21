@@ -12,6 +12,10 @@ export type PrompterEngine = {
   pause: () => void;
   toggle: () => void;
   setOffset: (offset: number) => void;
+  /** Voice mode on/off: follow a target offset instead of scrolling at a speed. */
+  setFollowing: (on: boolean) => void;
+  /** Voice mode: the offset that puts the line being read on the guide line. */
+  followTo: (offset: number) => void;
   /** Recomputes px/s from the measured layout. */
   configure: (opts: {
     contentHeight: number;
@@ -99,6 +103,37 @@ export function usePrompterEngine(
     [state],
   );
 
+  const setFollowing = useCallback(
+    (on: boolean) => {
+      scheduleOnUI(() => {
+        'worklet';
+        state.modify((s) => {
+          'worklet';
+          s.following = on;
+          s.followTarget = s.offset;
+          s.playing = false;
+          s.velocity = 0;
+          return s;
+        });
+      });
+    },
+    [state],
+  );
+
+  const followTo = useCallback(
+    (offset: number) => {
+      scheduleOnUI(() => {
+        'worklet';
+        state.modify((s) => {
+          'worklet';
+          s.followTarget = offset;
+          return s;
+        });
+      });
+    },
+    [state],
+  );
+
   const configure = useCallback(
     ({
       contentHeight,
@@ -133,6 +168,8 @@ export function usePrompterEngine(
     pause: () => setPlaying(false),
     toggle,
     setOffset,
+    setFollowing,
+    followTo,
     configure,
   };
 }

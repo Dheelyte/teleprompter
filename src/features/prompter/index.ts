@@ -6,4 +6,4 @@ export { usePrompterEngine, type PrompterEngine } from './usePrompterEngine';
 export { usePrompterGestures } from './usePrompterGestures';
 export { usePrompterSettings, type SettingsScope } from './usePrompterSettings';
 export { SettingsSheet } from './SettingsSheet';
-export type { IndexedLine } from './lineIndex';
+export { lineForWord, offsetForWord, wordAtOffset, type IndexedLine } from './lineIndex';
