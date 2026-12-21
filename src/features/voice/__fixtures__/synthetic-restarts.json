@@ -1,0 +1,731 @@
+{
+  "version": 1,
+  "name": "synthetic-restarts",
+  "locale": "en",
+  "note": "Synthetic: recogniser session restarts every 12 words.",
+  "synthetic": true,
+  "script": "Good morning everyone, and thank you for coming. Today I want to talk about why small teams ship better products. In 2026 we launched three apps with only five people. We didn't have a big budget, but we had focus.\n\nFirst, we said no to almost everything. Every feature had to earn its place. Second, we talked to our users every single week. Their feedback shaped the roadmap more than any meeting did. Third, we kept our tools simple, so anyone could fix anything.\n\nThe result was not perfect, but it was ours. Thank you for listening, and thank you for your questions.",
+  "events": [
+    {
+      "t": 864,
+      "text": "Good",
+      "session": 0
+    },
+    {
+      "t": 1306,
+      "text": "Good morning",
+      "session": 0
+    },
+    {
+      "t": 1614,
+      "text": "Good morning ever",
+      "session": 0
+    },
+    {
+      "t": 1734,
+      "text": "Good morning everyone",
+      "session": 0
+    },
+    {
+      "t": 2093,
+      "text": "Good morning everyone and",
+      "session": 0
+    },
+    {
+      "t": 2483,
+      "text": "Good morning everyone and thank",
+      "session": 0
+    },
+    {
+      "t": 2933,
+      "text": "Good morning everyone and thank you",
+      "session": 0
+    },
+    {
+      "t": 3413,
+      "text": "Good morning everyone and thank you for",
+      "session": 0
+    },
+    {
+      "t": 3902,
+      "text": "Good morning everyone and thank you for coming",
+      "session": 0
+    },
+    {
+      "t": 4261,
+      "text": "Good morning everyone and thank you for coming Today",
+      "session": 0
+    },
+    {
+      "t": 4704,
+      "text": "Good morning everyone and thank you for coming Today I",
+      "session": 0
+    },
+    {
+      "t": 5135,
+      "text": "Good morning everyone and thank you for coming Today I want",
+      "session": 0
+    },
+    {
+      "t": 5593,
+      "text": "Good morning everyone and thank you for coming Today I want to",
+      "session": 0
+    },
+    {
+      "t": 5643,
+      "text": "Good morning everyone and thank you for coming Today I want to",
+      "session": 0,
+      "final": true
+    },
+    {
+      "t": 6777,
+      "text": "talk",
+      "session": 1
+    },
+    {
+      "t": 7172,
+      "text": "talk about",
+      "session": 1
+    },
+    {
+      "t": 7528,
+      "text": "talk about why",
+      "session": 1
+    },
+    {
+      "t": 7922,
+      "text": "talk about why small",
+      "session": 1
+    },
+    {
+      "t": 8402,
+      "text": "talk about why small teams",
+      "session": 1
+    },
+    {
+      "t": 8883,
+      "text": "talk about why small teams ship",
+      "session": 1
+    },
+    {
+      "t": 9279,
+      "text": "talk about why small teams ship better",
+      "session": 1
+    },
+    {
+      "t": 9735,
+      "text": "talk about why small teams ship better products",
+      "session": 1
+    },
+    {
+      "t": 10178,
+      "text": "talk about why small teams ship better products In",
+      "session": 1
+    },
+    {
+      "t": 10618,
+      "text": "talk about why small teams ship better products In 2026",
+      "session": 1
+    },
+    {
+      "t": 11082,
+      "text": "talk about why small teams ship better products In 2026 we",
+      "session": 1
+    },
+    {
+      "t": 11534,
+      "text": "talk about why small teams ship better products In 2026 we launched",
+      "session": 1
+    },
+    {
+      "t": 11584,
+      "text": "talk about why small teams ship better products In 2026 we launched",
+      "session": 1,
+      "final": true
+    },
+    {
+      "t": 12719,
+      "text": "three",
+      "session": 2
+    },
+    {
+      "t": 13140,
+      "text": "three apps",
+      "session": 2
+    },
+    {
+      "t": 13618,
+      "text": "three apps with",
+      "session": 2
+    },
+    {
+      "t": 14058,
+      "text": "three apps with only",
+      "session": 2
+    },
+    {
+      "t": 14524,
+      "text": "three apps with only five",
+      "session": 2
+    },
+    {
+      "t": 14992,
+      "text": "three apps with only five people",
+      "session": 2
+    },
+    {
+      "t": 15484,
+      "text": "three apps with only five people We",
+      "session": 2
+    },
+    {
+      "t": 15958,
+      "text": "three apps with only five people We didn't",
+      "session": 2
+    },
+    {
+      "t": 16350,
+      "text": "three apps with only five people We didn't have",
+      "session": 2
+    },
+    {
+      "t": 16857,
+      "text": "three apps with only five people We didn't have a",
+      "session": 2
+    },
+    {
+      "t": 17329,
+      "text": "three apps with only five people We didn't have a big",
+      "session": 2
+    },
+    {
+      "t": 17808,
+      "text": "three apps with only five people We didn't have a big budget",
+      "session": 2
+    },
+    {
+      "t": 17858,
+      "text": "three apps with only five people We didn't have a big budget",
+      "session": 2,
+      "final": true
+    },
+    {
+      "t": 19015,
+      "text": "but",
+      "session": 3
+    },
+    {
+      "t": 19444,
+      "text": "but we",
+      "session": 3
+    },
+    {
+      "t": 19919,
+      "text": "but we had",
+      "session": 3
+    },
+    {
+      "t": 20428,
+      "text": "but we had focus",
+      "session": 3
+    },
+    {
+      "t": 20865,
+      "text": "but we had focus First",
+      "session": 3
+    },
+    {
+      "t": 21263,
+      "text": "but we had focus First we",
+      "session": 3
+    },
+    {
+      "t": 21640,
+      "text": "but we had focus First we said",
+      "session": 3
+    },
+    {
+      "t": 22002,
+      "text": "but we had focus First we said no",
+      "session": 3
+    },
+    {
+      "t": 22410,
+      "text": "but we had focus First we said no to",
+      "session": 3
+    },
+    {
+      "t": 22787,
+      "text": "but we had focus First we said no to almost",
+      "session": 3
+    },
+    {
+      "t": 23085,
+      "text": "but we had focus First we said no to almost ever",
+      "session": 3
+    },
+    {
+      "t": 23205,
+      "text": "but we had focus First we said no to almost everything",
+      "session": 3
+    },
+    {
+      "t": 23570,
+      "text": "but we had focus First we said no to almost everything every",
+      "session": 3
+    },
+    {
+      "t": 23620,
+      "text": "but we had focus First we said no to almost everything every",
+      "session": 3,
+      "final": true
+    },
+    {
+      "t": 24508,
+      "text": "feat",
+      "session": 4
+    },
+    {
+      "t": 24628,
+      "text": "feature",
+      "session": 4
+    },
+    {
+      "t": 25041,
+      "text": "feature had",
+      "session": 4
+    },
+    {
+      "t": 25412,
+      "text": "feature had to",
+      "session": 4
+    },
+    {
+      "t": 25779,
+      "text": "feature had to earn",
+      "session": 4
+    },
+    {
+      "t": 26134,
+      "text": "feature had to earn its",
+      "session": 4
+    },
+    {
+      "t": 26516,
+      "text": "feature had to earn its place",
+      "session": 4
+    },
+    {
+      "t": 26906,
+      "text": "feature had to earn its place Second",
+      "session": 4
+    },
+    {
+      "t": 27256,
+      "text": "feature had to earn its place Second we",
+      "session": 4
+    },
+    {
+      "t": 27617,
+      "text": "feature had to earn its place Second we talked",
+      "session": 4
+    },
+    {
+      "t": 27976,
+      "text": "feature had to earn its place Second we talked to",
+      "session": 4
+    },
+    {
+      "t": 28483,
+      "text": "feature had to earn its place Second we talked to our",
+      "session": 4
+    },
+    {
+      "t": 28861,
+      "text": "feature had to earn its place Second we talked to our users",
+      "session": 4
+    },
+    {
+      "t": 28911,
+      "text": "feature had to earn its place Second we talked to our users",
+      "session": 4,
+      "final": true
+    },
+    {
+      "t": 30036,
+      "text": "every",
+      "session": 5
+    },
+    {
+      "t": 30500,
+      "text": "every single",
+      "session": 5
+    },
+    {
+      "t": 30861,
+      "text": "every single week",
+      "session": 5
+    },
+    {
+      "t": 31313,
+      "text": "every single week Their",
+      "session": 5
+    },
+    {
+      "t": 31702,
+      "text": "every single week Their feedback",
+      "session": 5
+    },
+    {
+      "t": 32132,
+      "text": "every single week Their feedback shaped",
+      "session": 5
+    },
+    {
+      "t": 32514,
+      "text": "every single week Their feedback shaped the",
+      "session": 5
+    },
+    {
+      "t": 32964,
+      "text": "every single week Their feedback shaped the roadmap",
+      "session": 5
+    },
+    {
+      "t": 33401,
+      "text": "every single week Their feedback shaped the roadmap more",
+      "session": 5
+    },
+    {
+      "t": 33906,
+      "text": "every single week Their feedback shaped the roadmap more than",
+      "session": 5
+    },
+    {
+      "t": 34260,
+      "text": "every single week Their feedback shaped the roadmap more than any",
+      "session": 5
+    },
+    {
+      "t": 34645,
+      "text": "every single week Their feedback shaped the roadmap more than any meeting",
+      "session": 5
+    },
+    {
+      "t": 34695,
+      "text": "every single week Their feedback shaped the roadmap more than any meeting",
+      "session": 5,
+      "final": true
+    },
+    {
+      "t": 35728,
+      "text": "did",
+      "session": 6
+    },
+    {
+      "t": 36102,
+      "text": "did third",
+      "session": 6
+    },
+    {
+      "t": 36511,
+      "text": "did third we",
+      "session": 6
+    },
+    {
+      "t": 36869,
+      "text": "did third we kept",
+      "session": 6
+    },
+    {
+      "t": 37278,
+      "text": "did third we kept our",
+      "session": 6
+    },
+    {
+      "t": 37646,
+      "text": "did third we kept our tools",
+      "session": 6
+    },
+    {
+      "t": 38027,
+      "text": "did third we kept our tools simp",
+      "session": 6
+    },
+    {
+      "t": 38147,
+      "text": "did third we kept our tools simple",
+      "session": 6
+    },
+    {
+      "t": 38656,
+      "text": "did third we kept our tools simple so",
+      "session": 6
+    },
+    {
+      "t": 39071,
+      "text": "did third we kept our tools simple so anyone",
+      "session": 6
+    },
+    {
+      "t": 39422,
+      "text": "did third we kept our tools simple so anyone could",
+      "session": 6
+    },
+    {
+      "t": 39870,
+      "text": "did third we kept our tools simple so anyone could fix",
+      "session": 6
+    },
+    {
+      "t": 40248,
+      "text": "did third we kept our tools simple so anyone could fix anything",
+      "session": 6
+    },
+    {
+      "t": 40298,
+      "text": "did third we kept our tools simple so anyone could fix anything",
+      "session": 6,
+      "final": true
+    },
+    {
+      "t": 41324,
+      "text": "the",
+      "session": 7
+    },
+    {
+      "t": 41720,
+      "text": "the result",
+      "session": 7
+    },
+    {
+      "t": 42076,
+      "text": "the result was",
+      "session": 7
+    },
+    {
+      "t": 42544,
+      "text": "the result was not",
+      "session": 7
+    },
+    {
+      "t": 43031,
+      "text": "the result was not perfect",
+      "session": 7
+    },
+    {
+      "t": 43434,
+      "text": "the result was not perfect but",
+      "session": 7
+    },
+    {
+      "t": 43895,
+      "text": "the result was not perfect but it",
+      "session": 7
+    },
+    {
+      "t": 44250,
+      "text": "the result was not perfect but it was",
+      "session": 7
+    },
+    {
+      "t": 44613,
+      "text": "the result was not perfect but it was ours",
+      "session": 7
+    },
+    {
+      "t": 45097,
+      "text": "the result was not perfect but it was ours Thank",
+      "session": 7
+    },
+    {
+      "t": 45471,
+      "text": "the result was not perfect but it was ours Thank you",
+      "session": 7
+    },
+    {
+      "t": 45943,
+      "text": "the result was not perfect but it was ours Thank you for",
+      "session": 7
+    },
+    {
+      "t": 45993,
+      "text": "the result was not perfect but it was ours Thank you for",
+      "session": 7,
+      "final": true
+    },
+    {
+      "t": 47125,
+      "text": "listening",
+      "session": 8
+    },
+    {
+      "t": 47568,
+      "text": "listening and",
+      "session": 8
+    },
+    {
+      "t": 48013,
+      "text": "listening and thank",
+      "session": 8
+    },
+    {
+      "t": 48468,
+      "text": "listening and thank you",
+      "session": 8
+    },
+    {
+      "t": 48896,
+      "text": "listening and thank you for",
+      "session": 8
+    },
+    {
+      "t": 49250,
+      "text": "listening and thank you for your",
+      "session": 8
+    },
+    {
+      "t": 49615,
+      "text": "listening and thank you for your questions",
+      "session": 8
+    }
+  ],
+  "checks": [
+    {
+      "t": 2493,
+      "word": 3
+    },
+    {
+      "t": 3813,
+      "word": 6
+    },
+    {
+      "t": 5104,
+      "word": 9
+    },
+    {
+      "t": 7177,
+      "word": 12
+    },
+    {
+      "t": 8322,
+      "word": 15
+    },
+    {
+      "t": 9679,
+      "word": 18
+    },
+    {
+      "t": 11018,
+      "word": 21
+    },
+    {
+      "t": 13119,
+      "word": 24
+    },
+    {
+      "t": 14458,
+      "word": 27
+    },
+    {
+      "t": 15884,
+      "word": 30
+    },
+    {
+      "t": 17257,
+      "word": 33
+    },
+    {
+      "t": 19415,
+      "word": 36
+    },
+    {
+      "t": 20828,
+      "word": 39
+    },
+    {
+      "t": 22040,
+      "word": 42
+    },
+    {
+      "t": 23187,
+      "word": 45
+    },
+    {
+      "t": 25028,
+      "word": 48
+    },
+    {
+      "t": 26179,
+      "word": 51
+    },
+    {
+      "t": 27306,
+      "word": 54
+    },
+    {
+      "t": 28376,
+      "word": 57
+    },
+    {
+      "t": 30436,
+      "word": 60
+    },
+    {
+      "t": 31713,
+      "word": 63
+    },
+    {
+      "t": 32914,
+      "word": 66
+    },
+    {
+      "t": 34306,
+      "word": 69
+    },
+    {
+      "t": 36128,
+      "word": 72
+    },
+    {
+      "t": 37269,
+      "word": 75
+    },
+    {
+      "t": 38547,
+      "word": 78
+    },
+    {
+      "t": 39822,
+      "word": 81
+    },
+    {
+      "t": 41724,
+      "word": 84
+    },
+    {
+      "t": 42944,
+      "word": 87
+    },
+    {
+      "t": 44295,
+      "word": 90
+    },
+    {
+      "t": 45497,
+      "word": 93
+    },
+    {
+      "t": 47525,
+      "word": 96
+    },
+    {
+      "t": 48868,
+      "word": 99
+    },
+    {
+      "t": 50015,
+      "word": 102
+    }
+  ]
+}

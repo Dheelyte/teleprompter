@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "name": "synthetic-misrecognition",
+  "locale": "en",
+  "note": "Synthetic: misrecognised words and numbers read aloud.",
+  "synthetic": true,
+  "script": "Good morning everyone, and thank you for coming. Today I want to talk about why small teams ship better products. In 2026 we launched three apps with only five people. We didn't have a big budget, but we had focus.\n\nFirst, we said no to almost everything. Every feature had to earn its place. Second, we talked to our users every single week. Their feedback shaped the roadmap more than any meeting did. Third, we kept our tools simple, so anyone could fix anything.\n\nThe result was not perfect, but it was ours. Thank you for listening, and thank you for your questions.",
+  "events": [
+    {
+      "t": 989,
+      "text": "good",
+      "session": 0
+    },
+    {
+      "t": 1493,
+      "text": "good morning",
+      "session": 0
+    },
+    {
+      "t": 1878,
+      "text": "good morning ever",
+      "session": 0
+    },
+    {
+      "t": 1998,
+      "text": "good morning everyone",
+      "session": 0
+    },
+    {
+      "t": 2414,
+      "text": "good morning everyone and",
+      "session": 0
+    },
+    {
+      "t": 2813,
+      "text": "good morning everyone and thank",
+      "session": 0
+    },
+    {
+      "t": 3283,
+      "text": "good morning everyone and thank you",
+      "session": 0
+    },
+    {
+      "t": 3773,
+      "text": "good morning everyone and thank you for",
+      "session": 0
+    },
+    {
+      "t": 4041,
+      "text": "good morning everyone and thank you for comi",
+      "session": 0
+    },
+    {
+      "t": 4161,
+      "text": "good morning everyone and thank you for coming",
+      "session": 0
+    },
+    {
+      "t": 4644,
+      "text": "good morning everyone and thank you for coming today",
+      "session": 0
+    },
+    {
+      "t": 4997,
+      "text": "good morning everyone and thank you for coming today i",
+      "session": 0
+    },
+    {
+      "t": 5363,
+      "text": "good morning everyone and thank you for coming today i want",
+      "session": 0
+    },
+    {
+      "t": 5864,
+      "text": "good morning everyone and thank you for coming today i want to",
+      "session": 0
+    },
+    {
+      "t": 6221,
+      "text": "good morning everyone and thank you for coming today i want to talk",
+      "session": 0
+    },
+    {
+      "t": 6639,
+      "text": "good morning everyone and thank you for coming today i want to talk about",
+      "session": 0
+    },
+    {
+      "t": 7088,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens",
+      "session": 0
+    },
+    {
+      "t": 7547,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small",
+      "session": 0
+    },
+    {
+      "t": 8044,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams",
+      "session": 0
+    },
+    {
+      "t": 8428,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship",
+      "session": 0
+    },
+    {
+      "t": 8682,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship bett",
+      "session": 0
+    },
+    {
+      "t": 8802,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better",
+      "session": 0
+    },
+    {
+      "t": 9218,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products",
+      "session": 0
+    },
+    {
+      "t": 9728,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in",
+      "session": 0
+    },
+    {
+      "t": 10185,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026",
+      "session": 0
+    },
+    {
+      "t": 10633,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six",
+      "session": 0
+    },
+    {
+      "t": 11087,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched",
+      "session": 0
+    },
+    {
+      "t": 11444,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three",
+      "session": 0
+    },
+    {
+      "t": 11949,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps",
+      "session": 0
+    },
+    {
+      "t": 12340,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with",
+      "session": 0
+    },
+    {
+      "t": 12773,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only",
+      "session": 0
+    },
+    {
+      "t": 13269,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five",
+      "session": 0
+    },
+    {
+      "t": 13673,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people",
+      "session": 0
+    },
+    {
+      "t": 14091,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We",
+      "session": 0
+    },
+    {
+      "t": 14457,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't",
+      "session": 0
+    },
+    {
+      "t": 14930,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have",
+      "session": 0
+    },
+    {
+      "t": 15297,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a",
+      "session": 0
+    },
+    {
+      "t": 15685,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big",
+      "session": 0
+    },
+    {
+      "t": 16144,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget",
+      "session": 0
+    },
+    {
+      "t": 16505,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but",
+      "session": 0
+    },
+    {
+      "t": 16866,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we",
+      "session": 0
+    },
+    {
+      "t": 17366,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had",
+      "session": 0
+    },
+    {
+      "t": 17787,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus",
+      "session": 0
+    },
+    {
+      "t": 18146,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused",
+      "session": 0
+    },
+    {
+      "t": 18649,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we",
+      "session": 0
+    },
+    {
+      "t": 19049,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said",
+      "session": 0
+    },
+    {
+      "t": 19473,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no",
+      "session": 0
+    },
+    {
+      "t": 19862,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to",
+      "session": 0
+    },
+    {
+      "t": 20298,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost",
+      "session": 0
+    },
+    {
+      "t": 20744,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything",
+      "session": 0
+    },
+    {
+      "t": 21192,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every",
+      "session": 0
+    },
+    {
+      "t": 21694,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature",
+      "session": 0
+    },
+    {
+      "t": 22173,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had",
+      "session": 0
+    },
+    {
+      "t": 22583,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to",
+      "session": 0
+    },
+    {
+      "t": 23044,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn",
+      "session": 0
+    },
+    {
+      "t": 23527,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned",
+      "session": 0
+    },
+    {
+      "t": 23983,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place",
+      "session": 0
+    },
+    {
+      "t": 24293,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Seco",
+      "session": 0
+    },
+    {
+      "t": 24413,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second",
+      "session": 0
+    },
+    {
+      "t": 24797,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we",
+      "session": 0
+    },
+    {
+      "t": 25307,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked",
+      "session": 0
+    },
+    {
+      "t": 25747,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to",
+      "session": 0
+    },
+    {
+      "t": 26168,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our",
+      "session": 0
+    },
+    {
+      "t": 26523,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users",
+      "session": 0
+    },
+    {
+      "t": 26878,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every",
+      "session": 0
+    },
+    {
+      "t": 27292,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single",
+      "session": 0
+    },
+    {
+      "t": 27795,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week",
+      "session": 0
+    },
+    {
+      "t": 28238,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there",
+      "session": 0
+    },
+    {
+      "t": 28682,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback",
+      "session": 0
+    },
+    {
+      "t": 29008,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shap",
+      "session": 0
+    },
+    {
+      "t": 29128,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped",
+      "session": 0
+    },
+    {
+      "t": 29623,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the",
+      "session": 0
+    },
+    {
+      "t": 30006,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap",
+      "session": 0
+    },
+    {
+      "t": 30424,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more",
+      "session": 0
+    },
+    {
+      "t": 30821,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than",
+      "session": 0
+    },
+    {
+      "t": 31195,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any",
+      "session": 0
+    },
+    {
+      "t": 31627,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting",
+      "session": 0
+    },
+    {
+      "t": 32034,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did",
+      "session": 0
+    },
+    {
+      "t": 32427,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third",
+      "session": 0
+    },
+    {
+      "t": 32832,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we",
+      "session": 0
+    },
+    {
+      "t": 33297,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept",
+      "session": 0
+    },
+    {
+      "t": 33677,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our",
+      "session": 0
+    },
+    {
+      "t": 34075,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools",
+      "session": 0
+    },
+    {
+      "t": 34452,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simp",
+      "session": 0
+    },
+    {
+      "t": 34572,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple",
+      "session": 0
+    },
+    {
+      "t": 34943,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so",
+      "session": 0
+    },
+    {
+      "t": 35381,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone",
+      "session": 0
+    },
+    {
+      "t": 35863,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could",
+      "session": 0
+    },
+    {
+      "t": 36282,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix",
+      "session": 0
+    },
+    {
+      "t": 36618,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anyt",
+      "session": 0
+    },
+    {
+      "t": 36738,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything",
+      "session": 0
+    },
+    {
+      "t": 37097,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The",
+      "session": 0
+    },
+    {
+      "t": 37366,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The resu",
+      "session": 0
+    },
+    {
+      "t": 37486,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result",
+      "session": 0
+    },
+    {
+      "t": 37995,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was",
+      "session": 0
+    },
+    {
+      "t": 38456,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not",
+      "session": 0
+    },
+    {
+      "t": 38742,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perf",
+      "session": 0
+    },
+    {
+      "t": 38862,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect",
+      "session": 0
+    },
+    {
+      "t": 39344,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but",
+      "session": 0
+    },
+    {
+      "t": 39833,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it",
+      "session": 0
+    },
+    {
+      "t": 40241,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was",
+      "session": 0
+    },
+    {
+      "t": 40741,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours",
+      "session": 0
+    },
+    {
+      "t": 41121,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank",
+      "session": 0
+    },
+    {
+      "t": 41482,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you",
+      "session": 0
+    },
+    {
+      "t": 41963,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for",
+      "session": 0
+    },
+    {
+      "t": 42423,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for listening",
+      "session": 0
+    },
+    {
+      "t": 42803,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for listening and",
+      "session": 0
+    },
+    {
+      "t": 43229,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for listening and thank",
+      "session": 0
+    },
+    {
+      "t": 43584,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for listening and thank you",
+      "session": 0
+    },
+    {
+      "t": 44039,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for listening and thank you for",
+      "session": 0
+    },
+    {
+      "t": 44545,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for listening and thank you for your",
+      "session": 0
+    },
+    {
+      "t": 44807,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for listening and thank you for your ques",
+      "session": 0
+    },
+    {
+      "t": 44927,
+      "text": "good morning everyone and thank you for coming today i want to talk about teens small teams ship better products in 2026 twenty twenty six launched three apps with only five people We didn't have a big budget but we had focus focused we said no to almost everything Every feature had to earn earned place Second we talked to our users every single week there feedback shaped the roadmap more than any meeting did third we kept our tools simple so anyone could fix anything The result was not perfect but it was ours Thank you for listening and thank you for your questions",
+      "session": 0
+    }
+  ],
+  "checks": [
+    {
+      "t": 2814,
+      "word": 3
+    },
+    {
+      "t": 4173,
+      "word": 6
+    },
+    {
+      "t": 5397,
+      "word": 9
+    },
+    {
+      "t": 6621,
+      "word": 12
+    },
+    {
+      "t": 7947,
+      "word": 15
+    },
+    {
+      "t": 9202,
+      "word": 18
+    },
+    {
+      "t": 10585,
+      "word": 21
+    },
+    {
+      "t": 11844,
+      "word": 24
+    },
+    {
+      "t": 13173,
+      "word": 27
+    },
+    {
+      "t": 14491,
+      "word": 30
+    },
+    {
+      "t": 15697,
+      "word": 33
+    },
+    {
+      "t": 16905,
+      "word": 36
+    },
+    {
+      "t": 18187,
+      "word": 39
+    },
+    {
+      "t": 19449,
+      "word": 42
+    },
+    {
+      "t": 20698,
+      "word": 45
+    },
+    {
+      "t": 22094,
+      "word": 48
+    },
+    {
+      "t": 23444,
+      "word": 51
+    },
+    {
+      "t": 24813,
+      "word": 54
+    },
+    {
+      "t": 26147,
+      "word": 57
+    },
+    {
+      "t": 27278,
+      "word": 60
+    },
+    {
+      "t": 28638,
+      "word": 63
+    },
+    {
+      "t": 30023,
+      "word": 66
+    },
+    {
+      "t": 31221,
+      "word": 69
+    },
+    {
+      "t": 32434,
+      "word": 72
+    },
+    {
+      "t": 33697,
+      "word": 75
+    },
+    {
+      "t": 34972,
+      "word": 78
+    },
+    {
+      "t": 36263,
+      "word": 81
+    },
+    {
+      "t": 37497,
+      "word": 84
+    },
+    {
+      "t": 38856,
+      "word": 87
+    },
+    {
+      "t": 40233,
+      "word": 90
+    },
+    {
+      "t": 41521,
+      "word": 93
+    },
+    {
+      "t": 42823,
+      "word": 96
+    },
+    {
+      "t": 43984,
+      "word": 99
+    },
+    {
+      "t": 45327,
+      "word": 102
+    }
+  ]
+}
