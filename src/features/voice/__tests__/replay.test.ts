@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 import { checkAccuracy, parseTimeline, replay, wordAt } from '../replay';
+import { TimelineRecorder } from '../timelineRecorder';
 
 const DIR = join(__dirname, '..', '__fixtures__');
 const fixtures = readdirSync(DIR)
@@ -41,5 +42,27 @@ describe('replay harness', () => {
       script: 'x',
       events: [],
     });
+  });
+});
+
+describe('TimelineRecorder', () => {
+  it('records relative times, drops repeated partials, and round-trips through the replay harness', () => {
+    const r = new TimelineRecorder();
+    r.start(1000);
+    r.add('good', 0, false, 1400);
+    r.add('good', 0, false, 1500);
+    r.add('good morning', 0, false, 1800);
+    r.add('good morning', 0, true, 1850);
+    r.add('everyone', 1, false, 2600);
+    const t = r.toTimeline('Good morning everyone, thank you.', { name: 'lab', locale: 'en-NG' });
+    expect(t.events).toEqual([
+      { t: 400, text: 'good', session: 0 },
+      { t: 800, text: 'good morning', session: 0 },
+      { t: 850, text: 'good morning', session: 0, final: true },
+      { t: 1600, text: 'everyone', session: 1 },
+    ]);
+    const parsed = parseTimeline(JSON.parse(JSON.stringify(t)));
+    expect(parsed).not.toBeNull();
+    expect(wordAt(replay(parsed!), 2000)).toBe(1);
   });
 });

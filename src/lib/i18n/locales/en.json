@@ -289,5 +289,25 @@
     "button": "Send feedback",
     "subject": "Teleprompter feedback",
     "intro": "What happened, and what did you expect?"
+  },
+  "voice": {
+    "modeLabel": "Scrolling",
+    "modeManual": "Manual",
+    "modeAuto": "Auto",
+    "modeVoice": "Voice",
+    "starting": "Starting voice…",
+    "following": "Following your voice",
+    "listening": "Listening…",
+    "paused": "Voice paused",
+    "start": "Start following my voice",
+    "pause": "Pause voice",
+    "dragToMove": "Drag the text to move",
+    "fallback_permission": "Voice needs microphone and speech recognition access. Switched to Auto.",
+    "fallback_unsupported": "Voice isn’t available for this language on this phone. Switched to Auto.",
+    "fallback_mic_busy": "The microphone is busy, so voice can’t run while recording on this phone. Switched to Auto.",
+    "fallback_repeated_errors": "Voice stopped working. Switched to Auto.",
+    "fallback_unavailable": "Voice needs on-device speech recognition, which this phone doesn’t have. Switched to Auto.",
+    "fallback_no_on_device": "Voice needs on-device speech recognition, which this phone doesn’t have. Switched to Auto.",
+    "fallback_locale_missing": "To use Voice, download English for offline speech recognition in your phone’s settings. Switched to Auto."
   }
 }

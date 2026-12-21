@@ -8,12 +8,28 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useScriptsRepository, type Script } from '@/features/scripts';
-import { LIMITS } from '@/features/settings';
+import { LIMITS, type ScrollMode } from '@/features/settings';
+import {
+  ScrollModeToggle,
+  useVoiceFollow,
+  voiceAllowed,
+  VoiceStatusBadge,
+  type VoiceFallbackReason,
+} from '@/features/voice';
 import { analytics } from '@/lib/analytics';
 import { LAB_ENABLED } from '@/lib/env';
-import { MIN_TOUCH, Button, fontSize as fs, spacing, useTheme } from '@/ui';
+import {
+  MIN_TOUCH,
+  Button,
+  Snackbar,
+  fontSize as fs,
+  spacing,
+  useTheme,
+  type SnackbarMessage,
+} from '@/ui';
 
 import { FrameCounterOverlay, useFrameStats } from './FrameCounter';
+import { offsetForWord, wordAtOffset, type IndexedLine } from './lineIndex';
 import { PrompterView } from './PrompterView';
 import { SettingsSheet } from './SettingsSheet';
 import { usePrompterEngine } from './usePrompterEngine';
@@ -53,6 +69,10 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
   const [controls, setControls] = useState(true);
   const [sheet, setSheet] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lines = useRef<IndexedLine[]>([]);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [fallenBack, setFallenBack] = useState(false);
+  const [snack, setSnack] = useState<SnackbarMessage | null>(null);
 
   useEffect(() => {
     analytics.track({ name: 'prompt_only_opened' });
@@ -87,6 +107,53 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
     },
   );
 
+  const voiceOffered = voiceAllowed('promptOnly');
+  const savedMode = settings.reading.scrollMode;
+  const mode: ScrollMode =
+    savedMode === 'voice' && (!voiceOffered || fallenBack) ? 'auto' : savedMode;
+
+  const voice = useVoiceFollow({
+    body: script?.body ?? '',
+    wordToOffset: (w) => offsetForWord(lines.current, w),
+    wordAtOffset: (o) => wordAtOffset(lines.current, o),
+    onFollow: engine.followTo,
+    recording: false,
+    onFallback: (reason: VoiceFallbackReason) => {
+      setVoiceOn(false);
+      setFallenBack(true);
+      setSnack({ id: Date.now(), text: t(`voice.fallback_${reason}`) });
+    },
+  });
+
+  // Entering or leaving Voice switches the engine between follow and speed modes.
+  const { setFollowing, pause } = engine;
+  const { stop: stopVoice } = voice;
+  useEffect(() => {
+    pause();
+    setFollowing(mode === 'voice');
+    if (mode !== 'voice') stopVoice('off');
+  }, [mode, setFollowing, pause, stopVoice]);
+
+  const toggleRun = useCallback(() => {
+    if (mode === 'auto') engine.toggle();
+    else if (mode === 'voice') {
+      if (voiceOn) {
+        voice.stop('paused');
+        setVoiceOn(false);
+      } else {
+        setVoiceOn(true);
+        void voice.start();
+      }
+    }
+  }, [mode, engine, voice, voiceOn]);
+
+  const onMode = (m: ScrollMode) => {
+    setFallenBack(false);
+    setVoiceOn(false);
+    settings.updateReading({ scrollMode: m });
+    poke();
+  };
+
   const onPinchEnd = useCallback(
     (next: number) => {
       const size = Math.max(LIMITS.fontSize.min, Math.min(LIMITS.fontSize.max, next));
@@ -101,18 +168,20 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
     engine,
     fontSize: settings.layout.fontSize,
     onTap: () => {
-      engine.toggle();
+      toggleRun();
       poke();
     },
     onInteract: poke,
     onPinchEnd,
+    onScrubEnd: mode === 'voice' ? voice.seekToOffset : undefined,
   });
 
   const close = useCallback(async () => {
     engine.pause();
+    voice.stop('off');
     await settings.flush();
     router.back();
-  }, [engine, settings, router]);
+  }, [engine, voice, settings, router]);
 
   const changeSpeed = (delta: number) => {
     const v = Math.max(
@@ -138,7 +207,8 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
     );
   }
 
-  const controlsVisible = controls || !playing || sheet;
+  const running = mode === 'voice' ? voiceOn : playing;
+  const controlsVisible = controls || !running || sheet;
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.prompterBackground }]}>
@@ -148,7 +218,13 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
         <View
           style={styles.flex}
           testID="prompter-surface"
-          accessibilityLabel={playing ? t('prompter.pause') : t('prompter.play')}
+          accessibilityLabel={
+            mode === 'manual'
+              ? t('voice.dragToMove')
+              : running
+                ? t('prompter.pause')
+                : t('prompter.play')
+          }
         >
           <PrompterView
             body={script.body}
@@ -158,9 +234,21 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
             solidBackground={colors.prompterBackground}
             textColor={colors.prompterText}
             style={StyleSheet.absoluteFill}
+            onIndex={(l) => {
+              lines.current = l;
+            }}
           />
         </View>
       </GestureDetector>
+
+      {mode === 'voice' ? (
+        <View
+          style={[styles.badgeWrap, { top: insets.top + spacing.sm + MIN_TOUCH + spacing.sm }]}
+          pointerEvents="none"
+        >
+          <VoiceStatusBadge store={voice.status} />
+        </View>
+      ) : null}
 
       {LAB_ENABLED ? <LabFrameCounter /> : null}
 
@@ -176,7 +264,9 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
               onPress={() => void close()}
               testID="prompter-close"
             />
-            {!playing && !ended ? (
+            {mode === 'manual' ? (
+              <Text style={styles.hint}>{t('voice.dragToMove')}</Text>
+            ) : !running && !ended ? (
               <Text style={styles.hint} accessibilityRole="text">
                 {t('prompter.tapToStart')}
               </Text>
@@ -193,6 +283,15 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
             />
           </View>
           <View
+            style={[
+              styles.modeRow,
+              { bottom: insets.bottom + spacing.md + MIN_TOUCH + spacing.md },
+            ]}
+            pointerEvents="box-none"
+          >
+            <ScrollModeToggle value={mode} onChange={onMode} voiceAvailable={voiceOffered} />
+          </View>
+          <View
             style={[styles.bottomBar, { paddingBottom: insets.bottom + spacing.md }]}
             pointerEvents="box-none"
           >
@@ -205,35 +304,49 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
               }}
               testID="prompter-restart"
             />
-            <RoundButton
-              label="−"
-              accessibilityLabel={t('prompter.slower')}
-              onPress={() => changeSpeed(-SPEED_STEP)}
-              testID="speed-down"
-            />
-            <Text
-              style={styles.speed}
-              testID="speed-value"
-              accessibilityLabel={`${t('prompter.speedLabel')}: ${t('prompter.speedValue', { wpm: settings.reading.speedWpm })}`}
-            >
-              {t('prompter.speedValue', { wpm: settings.reading.speedWpm })}
-            </Text>
-            <RoundButton
-              label="+"
-              accessibilityLabel={t('prompter.faster')}
-              onPress={() => changeSpeed(SPEED_STEP)}
-              testID="speed-up"
-            />
-            <RoundButton
-              label={playing ? '❚❚' : '▶'}
-              accessibilityLabel={playing ? t('prompter.pause') : t('prompter.play')}
-              onPress={() => {
-                engine.toggle();
-                poke();
-              }}
-              testID="prompter-play"
-              primary
-            />
+            {mode === 'auto' ? (
+              <>
+                <RoundButton
+                  label="−"
+                  accessibilityLabel={t('prompter.slower')}
+                  onPress={() => changeSpeed(-SPEED_STEP)}
+                  testID="speed-down"
+                />
+                <Text
+                  style={styles.speed}
+                  testID="speed-value"
+                  accessibilityLabel={`${t('prompter.speedLabel')}: ${t('prompter.speedValue', { wpm: settings.reading.speedWpm })}`}
+                >
+                  {t('prompter.speedValue', { wpm: settings.reading.speedWpm })}
+                </Text>
+                <RoundButton
+                  label="+"
+                  accessibilityLabel={t('prompter.faster')}
+                  onPress={() => changeSpeed(SPEED_STEP)}
+                  testID="speed-up"
+                />
+              </>
+            ) : null}
+            {mode !== 'manual' ? (
+              <RoundButton
+                label={running ? '❚❚' : mode === 'voice' ? '🎙' : '▶'}
+                accessibilityLabel={
+                  mode === 'voice'
+                    ? running
+                      ? t('voice.pause')
+                      : t('voice.start')
+                    : running
+                      ? t('prompter.pause')
+                      : t('prompter.play')
+                }
+                onPress={() => {
+                  toggleRun();
+                  poke();
+                }}
+                testID="prompter-play"
+                primary
+              />
+            ) : null}
           </View>
         </>
       ) : null}
@@ -253,6 +366,7 @@ export function PrompterScreen({ scriptId }: { scriptId: string }) {
           }}
         />
       ) : null}
+      <Snackbar message={snack} onDismiss={() => setSnack(null)} />
     </View>
   );
 }
@@ -320,6 +434,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
   },
+  badgeWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  modeRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   hint: { flex: 1, color: '#FFFFFF', textAlign: 'center', fontSize: fs.sm, opacity: 0.85 },
   speed: {
     color: '#FFFFFF',

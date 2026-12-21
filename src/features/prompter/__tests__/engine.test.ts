@@ -6,7 +6,13 @@ import {
   offsetForWord,
   wordAtOffset,
 } from '../lineIndex';
-import { createScrollState, pxPerSecond, RAMP_MS, stepScroll } from '../scrollEngine';
+import {
+  createScrollState,
+  FOLLOW_SETTLE_MS,
+  pxPerSecond,
+  RAMP_MS,
+  stepScroll,
+} from '../scrollEngine';
 
 jest.mock('expo-sqlite', () => ({}));
 
@@ -191,5 +197,49 @@ describe('line index', () => {
       },
     ]);
     expect(l[1]).toMatchObject({ wordStart: 2, wordEnd: 4 });
+  });
+});
+
+describe('voice follow', () => {
+  const run = (frameMs: number, totalMs: number, target = 300) => {
+    const s = createScrollState(10_000);
+    s.following = true;
+    s.followTarget = target;
+    let max = 0;
+    for (let t = 0; t < totalMs; t += frameMs) {
+      stepScroll(s, frameMs);
+      max = Math.max(max, s.offset);
+    }
+    return { s, max };
+  };
+  it('settles on the target in about FOLLOW_SETTLE_MS without overshoot', () => {
+    const { s, max } = run(16.7, FOLLOW_SETTLE_MS);
+    expect(s.offset).toBeGreaterThan(297); // within 1%
+    expect(max).toBeLessThanOrEqual(300.5);
+  });
+  it('is not there yet halfway through (smooth, not a jump)', () => {
+    const { s } = run(16.7, FOLLOW_SETTLE_MS / 4);
+    expect(s.offset).toBeGreaterThan(30);
+    expect(s.offset).toBeLessThan(290);
+  });
+  it('is stable at 120 Hz and at a stuttering 30 Hz', () => {
+    expect(run(8.3, 1000).s.offset).toBeCloseTo(300, 0);
+    expect(run(33.3, 1000).max).toBeLessThanOrEqual(300.5);
+  });
+  it('holds still when the target holds (silence)', () => {
+    const { s } = run(16.7, 2000);
+    const before = s.offset;
+    for (let i = 0; i < 60; i++) stepScroll(s, 16.7);
+    expect(s.offset).toBe(before);
+    expect(s.velocity).toBe(0);
+  });
+  it('stays inside the scroll range and leaves a drag alone', () => {
+    expect(run(16.7, 2000, 99_999).s.offset).toBe(10_000);
+    const s = createScrollState(1000);
+    s.following = true;
+    s.followTarget = 500;
+    s.dragging = true;
+    stepScroll(s, 16.7);
+    expect(s.offset).toBe(0);
   });
 });

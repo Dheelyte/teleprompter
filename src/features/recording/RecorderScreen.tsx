@@ -9,11 +9,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import {
+  offsetForWord,
   PrompterView,
   SettingsSheet,
   usePrompterEngine,
   usePrompterSettings,
+  wordAtOffset,
+  type IndexedLine,
 } from '@/features/prompter';
+import { ScrollModeToggle, useVoiceFollow, voiceAllowed, VoiceStatusBadge } from '@/features/voice';
 import { useScriptsRepository, formatDuration, type Script } from '@/features/scripts';
 import {
   createSettingsRepository,
@@ -22,7 +26,7 @@ import {
   type RecorderSettings,
 } from '@/features/settings';
 import { useDb } from '@/db';
-import { Button, MIN_TOUCH, spacing } from '@/ui';
+import { Button, MIN_TOUCH, Snackbar, spacing, type SnackbarMessage } from '@/ui';
 
 import { formatRemaining } from './budget';
 import { idFromUri } from './files';
@@ -99,14 +103,39 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
     if (recorder.autoStopAtEnd) rec.scheduleAutoStop();
   }, [recorder.autoStopAtEnd, rec]);
   const engine = usePrompterEngine(onEnd);
+  const lines = useRef<IndexedLine[]>([]);
+  const [fallenBack, setFallenBack] = useState(false);
+  const [snack, setSnack] = useState<SnackbarMessage | null>(null);
+  const voiceOffered = voiceAllowed('record');
+  // No drag-to-scroll here, so a saved 'manual' means Auto in the recorder.
+  const mode =
+    settings.reading.scrollMode === 'voice' && voiceOffered && !fallenBack ? 'voice' : 'auto';
+  const voice = useVoiceFollow({
+    body: script.body,
+    wordToOffset: (w) => offsetForWord(lines.current, w),
+    wordAtOffset: (o) => wordAtOffset(lines.current, o),
+    onFollow: engine.followTo,
+    recording: true,
+    // Never block recording: fall back to Auto, mid-take if need be.
+    onFallback: (reason) => {
+      setFallenBack(true);
+      setSnack({ id: Date.now(), text: t(`voice.fallback_${reason}`) });
+    },
+  });
 
   // Scrolling starts when recording actually begins, and stops with it.
   const scrolling = isScrolling(state);
   useEffect(() => {
-    if (scrolling) engine.play();
-    else engine.pause();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- engine actions are stable
-  }, [scrolling]);
+    engine.setFollowing(mode === 'voice');
+    if (scrolling) {
+      if (mode === 'voice') void voice.start();
+      else engine.play();
+    } else {
+      engine.pause();
+      voice.stop('off');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- engine and voice actions are stable
+  }, [scrolling, mode]);
 
   // Back to the top for a new take.
   const isReady = state.name === 'ready';
@@ -225,7 +254,36 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
             styles.area,
             { top: area.top, left: area.left, width: area.width, height: area.height },
           ]}
+          onIndex={(l) => {
+            lines.current = l;
+          }}
         />
+      ) : null}
+
+      {mode === 'voice' && recording ? (
+        <View
+          style={[styles.voiceBadge, { top: insets.top + MIN_TOUCH + spacing.md }]}
+          pointerEvents="none"
+        >
+          <VoiceStatusBadge store={voice.status} />
+        </View>
+      ) : null}
+
+      {voiceOffered && state.name === 'ready' ? (
+        <View
+          style={[styles.voiceBadge, { bottom: insets.bottom + spacing.lg + 92 }]}
+          pointerEvents="box-none"
+        >
+          <ScrollModeToggle
+            value={mode}
+            manualAvailable={false}
+            voiceAvailable
+            onChange={(m) => {
+              setFallenBack(false);
+              settings.updateReading({ scrollMode: m });
+            }}
+          />
+        </View>
       ) : null}
 
       {profile === 'back' && !recording ? (
@@ -420,6 +478,7 @@ function Recorder({ script, recorder }: { script: Script; recorder: RecorderSett
         </Text>
       ) : null}
 
+      <Snackbar message={snack} onDismiss={() => setSnack(null)} />
       {sheet ? (
         <SettingsSheet
           profile={profile}
@@ -541,5 +600,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   warningText: { color: '#FFFFFF', fontWeight: '600' },
+  voiceBadge: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   status: { position: 'absolute', left: 0, right: 0, fontWeight: '600' },
 });

@@ -8,11 +8,14 @@ import { DbProvider, type Db } from '@/db';
 import { createRecordingsRepository, sweepAtLaunch } from '@/features/recording';
 import { createScriptsRepository } from '@/features/scripts';
 import { initCrashReporting } from '@/lib/crashReporting';
+import { initFlagsAtLaunch } from '@/lib/flagsCache';
 import { i18next, initI18n } from '@/lib/i18n';
 import { Button, ErrorBoundary, ThemeProvider, spacing } from '@/ui';
 
 initI18n();
 initCrashReporting();
+// Cached remote flags apply now; a refresh lands on the next launch (ADR 0004).
+void initFlagsAtLaunch();
 
 async function onDbReady(db: Db) {
   await createScriptsRepository(db).purgeExpired();
