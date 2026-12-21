@@ -1,0 +1,39 @@
+appId: com.placeholder.teleprompter
+name: Prompter - open, play, pause, change speed
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: add-sample
+- tapOn:
+    id: prompt-only
+- assertVisible:
+    id: prompter-surface
+- assertVisible: '140 wpm'
+- tapOn:
+    id: prompter-play
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: prompter-surface
+# Tapping the text pauses; controls stay visible while paused.
+- assertVisible:
+    id: prompter-play
+- tapOn:
+    id: speed-up
+- assertVisible: '150 wpm'
+- tapOn:
+    id: speed-down
+- tapOn:
+    id: speed-down
+- assertVisible: '130 wpm'
+- tapOn:
+    id: prompter-settings
+- assertVisible:
+    id: settings-sheet
+- tapOn:
+    id: settings-done
+- tapOn:
+    id: prompter-close
+- assertVisible:
+    id: body-input
