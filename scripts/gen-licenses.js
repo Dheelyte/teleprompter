@@ -22,6 +22,22 @@ for (const name of Object.keys(pkg.dependencies).sort()) {
     out.push({ name, version: '?', license: 'Unknown', url: '' });
   }
 }
+// Bundled fonts (assets/fonts, ADR 0006). Their licence texts ship next to the files.
+const FONTS = [
+  {
+    name: 'Atkinson Hyperlegible Next (font)',
+    version: '2.001',
+    license: 'OFL-1.1',
+    url: 'https://github.com/googlefonts/atkinson-hyperlegible-next',
+  },
+  {
+    name: 'Barlow Condensed (font)',
+    version: '1.408',
+    license: 'OFL-1.1',
+    url: 'https://github.com/jpt/barlow',
+  },
+];
+out.unshift(...FONTS);
 fs.writeFileSync(
   path.join(root, 'src/features/preferences/licenses.json'),
   JSON.stringify(out, null, 2) + '\n',
