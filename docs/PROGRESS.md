@@ -4,7 +4,7 @@ _Last updated: 2026-12-21 (session 1)_
 
 ## Current stage
 
-**Stage 4: Beta builds** next, on branch `stage-4-beta` from `main`.
+**Stage 5: Voice-paced scrolling** (behind the feature flag), checkpoint 5a next, on branch `stage-5a-voice` from `main`.
 
 Stages 0–2 are done and merged locally to `main` (see assumption A1). Their device checks are waiting on Delight.
 
@@ -16,7 +16,8 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 | 1. Scripts                 | Done; device checks pending (`docs/qa/stage-1-scripts.md`)       |
 | 2. Prompter engine         | Done; device checks pending (`docs/qa/stage-2-prompter.md`)      |
 | 3. Recording and review    | Done (3a + 3b); device checks pending (`docs/qa/stage-3-recording.md`) |
-| 4–7                        | Not started                                                      |
+| 4. Internal beta           | Done (code); builds and uploads waiting on W2–W4, W7, W20         |
+| 5–7                        | Not started                                                      |
 
 ## Waiting on Delight
 
@@ -37,6 +38,11 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 | W14 | **Run the Stage 3 device checks** (permissions, layouts, interruptions, 10-minute take) | Stage 3a | `docs/qa/stage-3-recording.md`. |
 | W15 | **Decision:** front-camera video mirrored when saved? Max length / default quality? | Stage 3 | Defaults: not mirrored; 1080p30, limited only by storage. |
 | W16 | **First iOS build check** of the local `modules/exclude-from-backup` Swift module (part of the first dev build, W2) | Stage 3b | If it fails to compile, recordings still work; only the iCloud-backup exclusion is lost. |
+| W17 | **Decision (Stage 4):** analytics vendor and consent approach (NDPA, GDPR) | Stage 4 | Default: no tracking. Events are defined and wired to a no-op adapter. |
+| W18 | **Decision (Stage 4):** crash-reporting plan. If yes: create a Sentry project, put the DSN in EAS env `EXPO_PUBLIC_SENTRY_DSN` (preview/beta), install a dev build, tap Lab → "Send Sentry test event", and we review the event JSON together | Stage 4 | Default: off. Scrubbing is in place and tested. |
+| W19 | **Feedback email address** for "Send feedback" (`expo.extra.feedbackEmail` in `app.json`) | Stage 4 | Button hidden while empty. |
+| W20 | **First beta builds and upload** (needs W2–W4, W7): `eas build --profile beta --platform all`, then upload to TestFlight internal and the Play internal track (`eas submit --profile beta` is blocked for me by the deny rules; it's yours). Release notes: `docs/release-notes/0.1.0.md`; tester guide: `docs/tester-guide.md` | Stage 4 | Ready. |
+| W21 | **Camera library final pick** from the Stage 0 spikes (W6). The other library must be removed before the first beta: branch `prep/remove-expo-camera` does it for the provisional pick (VisionCamera) | Stage 4 | VisionCamera (ADR 0001, provisional). |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Flows: kill mid-edit, delete+undo, delete+restore. |
 
 ## Decisions
@@ -267,3 +273,28 @@ Latest stable Expo SDK: **58** (`expo` 58.1.4; SDK 59 is `next`). React Native 0
 
 ### 6. Questions for Delight
 - None new (W15 still open).
+
+## Stage 4 report: Internal beta
+
+### 1. What was built
+- **Builds:** new `beta` EAS profile (store-signed, channel `beta`, remote auto-incremented build numbers, LAB off) and a `beta` submit profile (Play internal track as a draft; TestFlight). Release notes `docs/release-notes/0.1.0.md` and tester guide `docs/tester-guide.md`.
+- **Crash reporting** (still off until W18): an allowlist scrubber (`src/lib/crashScrub.ts`) used by both `beforeBreadcrumb` and `beforeSend`. It keeps only our own state-name breadcrumbs and route patterns, removes file URIs and paths from error messages, drops `extra` values that aren't short codes, numbers or booleans, and removes user, request, server name and the device's personal name. It also turns off user-interaction tracing and iOS accessibility identifiers. **Why this matters:** Sentry's default touch breadcrumbs include accessibility labels, and in the library those are script titles. Lab has a "Send Sentry test event" button for the field review.
+- **Analytics:** all nine plan events are wired (`script_created`, `recorder_opened`, `prompt_only_opened`, `recording_started` with camera, `recording_completed` with duration bucket, `recording_failed` with code, `saved_to_gallery`, `app_copy_removed`, `shared`) into the no-op adapter (default: no tracking, W17).
+- **Send feedback:** a mailto with the app version/build, device make and model, and OS version only. Hidden until an address is set (W19).
+- **New dependency:** `expo-device` (device model name for the feedback email; iOS has no other source).
+
+### 2. Decisions
+- The camera library removal is prepared on branch `prep/remove-expo-camera` and not merged: the plan's Stage 0 spikes (W6) are meant to decide, and they haven't run. It must be merged (or the opposite done) before the first beta build (W21).
+
+### 3. Tests
+- Jest: 20 suites, 168 tests (all pass). New: scrubber (5, incl. a leak found by its own test: file names with spaces were only partly removed; scrubbing now runs to the closing quote or end of line), feedback email (2).
+
+### 4. Device checks
+- The tester guide doubles as the beta checklist. The Sentry field review needs W18.
+
+### 5. Known issues and risks
+- No source maps upload is configured for Sentry (needs an auth token as an EAS secret); stack traces will be minified until then. I'll add the Sentry Expo plugin when W18 is decided.
+- I can't run `eas build`/`submit` here (no EAS login, and submit is yours by rule 13).
+
+### 6. Questions for Delight
+- W17–W21.

@@ -14,6 +14,7 @@ import {
   type CameraHandle,
   type CameraLibraryId,
 } from '@/features/recording';
+import { crashReporting } from '@/lib/crashReporting';
 import { Button, MIN_TOUCH, spacing, useTheme } from '@/ui';
 
 import {
@@ -420,6 +421,9 @@ export function LabScreen() {
         {t('lab.activeMic')}: {t('lab.activeMicUnknown')}
       </Text>
 
+      <Text style={[styles.h2, { color: colors.text }]}>Crash reporting</Text>
+      <SentryTestButton />
+
       <Text style={[styles.h2, { color: colors.text }]}>Test data</Text>
       <SeedSection />
 
@@ -464,3 +468,26 @@ const styles = StyleSheet.create({
   },
   log: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 11 },
 });
+
+/** Stage 4: send one Sentry test event, then inspect its JSON in Sentry with Delight. */
+function SentryTestButton() {
+  const { colors } = useTheme();
+  const [result, setResult] = useState<string | null>(null);
+  return (
+    <View style={styles.buttons}>
+      <Button
+        label="Send Sentry test event"
+        variant="secondary"
+        onPress={() => {
+          const id = crashReporting.sendTestEvent();
+          setResult(id ? `Sent: ${id}` : 'No DSN set (EXPO_PUBLIC_SENTRY_DSN)');
+        }}
+      />
+      {result ? (
+        <Text style={{ color: colors.text }} selectable>
+          {result}
+        </Text>
+      ) : null}
+    </View>
+  );
+}

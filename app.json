@@ -91,7 +91,8 @@
     "extra": {
       "eas": {
         "projectId": ""
-      }
+      },
+      "feedbackEmail": ""
     },
     "web": {
       "favicon": "./assets/favicon.png"

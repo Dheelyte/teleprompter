@@ -8,27 +8,61 @@
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
-      "env": { "EXPO_PUBLIC_LAB": "1", "APP_VARIANT": "development" },
-      "android": { "buildType": "apk" }
+      "env": {
+        "EXPO_PUBLIC_LAB": "1",
+        "APP_VARIANT": "development"
+      },
+      "android": {
+        "buildType": "apk"
+      }
     },
     "development-simulator": {
       "extends": "development",
-      "ios": { "simulator": true }
+      "ios": {
+        "simulator": true
+      }
     },
     "preview": {
       "distribution": "internal",
       "channel": "preview",
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_LAB": "0", "APP_VARIANT": "preview" }
+      "env": {
+        "EXPO_PUBLIC_LAB": "0",
+        "APP_VARIANT": "preview"
+      }
+    },
+    "beta": {
+      "distribution": "store",
+      "channel": "beta",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_LAB": "0",
+        "APP_VARIANT": "beta"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
     },
     "production": {
       "channel": "production",
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_LAB": "0", "APP_VARIANT": "production" },
-      "android": { "buildType": "app-bundle" }
+      "env": {
+        "EXPO_PUBLIC_LAB": "0",
+        "APP_VARIANT": "production"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
     }
   },
   "submit": {
+    "beta": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {}
+    },
     "production": {}
   }
 }
