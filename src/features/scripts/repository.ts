@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 
 import type { Db } from '@/db';
 
-import { buildSearchText, countWords, firstLine, likePattern } from './text';
+import { buildSearchText, countWords, firstLine, likePattern } from '@/lib/text';
 
 export const PURGE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 const PREVIEW_CHARS = 300;

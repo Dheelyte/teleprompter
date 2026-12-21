@@ -5,7 +5,7 @@ import * as Sharing from 'expo-sharing';
 
 import { logger } from '@/lib/logger';
 
-import { cleanImportedText, safeFileName } from './text';
+import { cleanImportedText, safeFileName } from '@/lib/text';
 
 /** Lets the user pick a .txt file. Returns null if cancelled. */
 export async function pickTextFile(): Promise<{ name: string; text: string } | null> {

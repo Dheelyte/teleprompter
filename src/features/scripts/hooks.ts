@@ -6,7 +6,7 @@ import { logger } from '@/lib/logger';
 
 import { Autosaver, type AutosaveStatus } from './autosave';
 import { createScriptsRepository, type Script, type ScriptSummary } from './repository';
-import { countWords } from './text';
+import { countWords } from '@/lib/text';
 
 // Tiny change bus so lists refresh after edits made on other screens.
 const listeners = new Set<() => void>();

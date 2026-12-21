@@ -8,4 +8,4 @@ export {
   type ScriptSummary,
 } from './repository';
 export { useScriptsRepository, notifyScriptsChanged } from './hooks';
-export * from './text';
+export * from '@/lib/text';
