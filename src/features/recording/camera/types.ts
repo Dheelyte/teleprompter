@@ -1,7 +1,8 @@
 import type { Ref } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-export type CameraLibraryId = 'vision-camera' | 'expo-camera';
+/** expo-camera was removed before the first beta (ADR 0001). */
+export type CameraLibraryId = 'vision-camera';
 export type CameraFacing = 'front' | 'back';
 export type VideoQuality = '720p' | '1080p' | '4k';
 export type VideoCodecChoice = 'h264' | 'hevc';

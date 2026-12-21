@@ -10,7 +10,7 @@ import type { CameraLibraryId } from '@/features/recording';
 
 export type CrashMarker = {
   lib: CameraLibraryId;
-  /** Target path (vision-camera) or null when the library picks the path (expo-camera). */
+  /** Target path, or null when the library picks the path. */
   filePath: string | null;
   /** Cache files that existed before recording, to find a new one afterwards. */
   cacheBefore: string[];

@@ -292,10 +292,7 @@ export function LabScreen() {
         value={lib}
         disabled={recording}
         onChange={(v) => setLib(v)}
-        options={[
-          { label: 'VisionCamera', value: 'vision-camera' },
-          { label: 'expo-camera', value: 'expo-camera' },
-        ]}
+        options={[{ label: 'VisionCamera', value: 'vision-camera' }]}
       />
       <Segmented
         title={t('lab.camera')}
@@ -321,7 +318,7 @@ export function LabScreen() {
       <Segmented
         title={t('lab.fps')}
         value={config.fps}
-        disabled={recording || lib === 'expo-camera'}
+        disabled={recording}
         onChange={(v) => set('fps', v)}
         options={[
           { label: '30', value: 30 },
@@ -391,8 +388,7 @@ export function LabScreen() {
       </Text>
       <Text style={{ color: colors.textMuted }}>
         {t('lab.fragmentedNote')}: VisionCamera{' '}
-        {String(getCameraAdapter('vision-camera').capabilities.fragmentedMp4)}, expo-camera{' '}
-        {String(getCameraAdapter('expo-camera').capabilities.fragmentedMp4)}
+        {String(getCameraAdapter('vision-camera').capabilities.fragmentedMp4)}
       </Text>
 
       <Text style={[styles.h2, { color: colors.text }]}>{t('lab.micSharing')}</Text>
