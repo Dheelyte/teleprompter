@@ -31,6 +31,10 @@ export type RecorderSettings = {
   videoQuality: '720p' | '1080p' | '4k';
   fps: 30 | 60;
   mirrorSavedVideo: boolean;
+  /** Stop automatically 2 s after the script ends. */
+  autoStopAtEnd: boolean;
+  /** After a confirmed gallery save: 'ask', or the remembered answer. */
+  removeAppCopyAfterSave: 'ask' | 'remove' | 'keep';
 };
 
 export type ScriptOverrides = {
@@ -59,6 +63,8 @@ export const DEFAULT_RECORDER: RecorderSettings = {
   videoQuality: '1080p',
   fps: 30,
   mirrorSavedVideo: false,
+  autoStopAtEnd: false,
+  removeAppCopyAfterSave: 'ask',
 };
 
 const BASE_LAYOUT: LayoutSettings = {
@@ -172,6 +178,12 @@ export function clampRecorder(input: unknown): RecorderSettings {
     videoQuality: oneOf(o.videoQuality, ['720p', '1080p', '4k'] as const, d.videoQuality),
     fps: oneOf(o.fps, [30, 60] as const, d.fps),
     mirrorSavedVideo: bool(o.mirrorSavedVideo, d.mirrorSavedVideo),
+    autoStopAtEnd: bool(o.autoStopAtEnd, d.autoStopAtEnd),
+    removeAppCopyAfterSave: oneOf(
+      o.removeAppCopyAfterSave,
+      ['ask', 'remove', 'keep'] as const,
+      d.removeAppCopyAfterSave,
+    ),
   };
 }
 

@@ -1,0 +1,76 @@
+# Stage 3a critical path: permissions → record → stop → review → re-record.
+# Needs a device or emulator with a camera (the emulator's virtual camera works).
+appId: com.placeholder.teleprompter
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: unset
+      microphone: unset
+- tapOn:
+    id: 'new-script'
+- inputText: 'Hello. This is a recording test. One two three.'
+- tapOn:
+    id: 'record'
+# Our explanation comes before any system prompt.
+- assertVisible:
+    id: 'permission-gate'
+- tapOn:
+    id: 'permission-continue'
+- runFlow:
+    when:
+      visible: 'Allow'
+    commands:
+      - tapOn: 'Allow'
+- runFlow:
+    when:
+      visible: 'While using the app'
+    commands:
+      - tapOn: 'While using the app'
+- runFlow:
+    when:
+      visible: 'Allow'
+    commands:
+      - tapOn: 'Allow'
+- extendedWaitUntil:
+    visible:
+      id: 'record-button'
+    timeout: 10000
+# Countdown can be cancelled.
+- tapOn:
+    id: 'record-button'
+- assertVisible:
+    id: 'cancel-countdown'
+- tapOn:
+    id: 'cancel-countdown'
+- assertNotVisible:
+    id: 'cancel-countdown'
+# Real take: countdown off to keep the flow fast.
+- tapOn:
+    id: 'countdown-choice' # 3 → 5
+- tapOn:
+    id: 'countdown-choice' # 5 → 10
+- tapOn:
+    id: 'countdown-choice' # 10 → 0
+- tapOn:
+    id: 'record-button'
+# Flip is disabled while recording.
+- assertVisible:
+    id: 'flip-camera'
+    enabled: false
+# Record about three seconds (the timer starts on the camera's own "started" event).
+- extendedWaitUntil:
+    visible: '● 0:0[3-9]'
+    timeout: 15000
+- tapOn:
+    id: 'record-button'
+- extendedWaitUntil:
+    visible:
+      id: 'review'
+    timeout: 15000
+- tapOn:
+    id: 'rerecord'
+- assertVisible:
+    id: 'record-button'
+- tapOn:
+    id: 'recorder-close'

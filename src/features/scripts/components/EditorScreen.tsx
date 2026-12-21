@@ -19,9 +19,9 @@ import { useScriptEditor } from '../hooks';
 import { pickTextFile, readClipboardText, shareTextFile } from '../io';
 import { DEFAULT_WPM, formatDuration, isRtl, readTimeMs } from '@/lib/text';
 
-type Props = { id: string; recordEnabled?: boolean };
+type Props = { id: string };
 
-export function EditorScreen({ id, recordEnabled = false }: Props) {
+export function EditorScreen({ id }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -98,6 +98,11 @@ export function EditorScreen({ id, recordEnabled = false }: Props) {
   const goPrompter = async () => {
     await editor.flush();
     router.push({ pathname: '/prompter/[id]', params: { id } });
+  };
+
+  const goRecord = async () => {
+    await editor.flush();
+    router.push({ pathname: '/record/[id]', params: { id } });
   };
 
   const initialRtl = isRtl(editor.script.body);
@@ -189,10 +194,6 @@ export function EditorScreen({ id, recordEnabled = false }: Props) {
           <Text style={[styles.hint, { color: colors.textMuted }]} testID="empty-hint">
             {t('editor.emptyHint')}
           </Text>
-        ) : !recordEnabled ? (
-          <Text style={[styles.hint, { color: colors.textMuted }]}>
-            {t('editor.recordComingSoon')}
-          </Text>
         ) : null}
         <View style={styles.actionButtons}>
           <Button
@@ -206,8 +207,8 @@ export function EditorScreen({ id, recordEnabled = false }: Props) {
           <Button
             testID="record"
             label={t('editor.record')}
-            disabled={editor.isEmpty || !recordEnabled}
-            onPress={() => undefined}
+            disabled={editor.isEmpty}
+            onPress={() => void goRecord()}
             style={styles.grow}
           />
         </View>

@@ -102,6 +102,18 @@ describe('clampRecorder', () => {
       DEFAULT_RECORDER,
     );
   });
+  it('keeps auto-stop and the remembered app-copy choice, rejecting junk', () => {
+    expect(clampRecorder({ autoStopAtEnd: true, removeAppCopyAfterSave: 'remove' })).toMatchObject({
+      autoStopAtEnd: true,
+      removeAppCopyAfterSave: 'remove',
+    });
+    expect(clampRecorder({ autoStopAtEnd: 'yes', removeAppCopyAfterSave: 'always' })).toMatchObject(
+      {
+        autoStopAtEnd: false,
+        removeAppCopyAfterSave: 'ask',
+      },
+    );
+  });
 });
 
 describe('overrides and resolution', () => {

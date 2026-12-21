@@ -4,7 +4,7 @@ _Last updated: 2026-12-21 (session 1)_
 
 ## Current stage
 
-**Stage 3: Recording and review**, checkpoint 3a next, on branch `stage-3a-recording` from `main`.
+**Stage 3: Recording and review**, checkpoint 3b next, on branch `stage-3b-files-review` from `main`.
 
 Stages 0–2 are done and merged locally to `main` (see assumption A1). Their device checks are waiting on Delight.
 
@@ -15,7 +15,7 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 | 0. Setup and device spikes | Done (code); device spikes pending (`docs/qa/stage-0-spikes.md`) |
 | 1. Scripts                 | Done; device checks pending (`docs/qa/stage-1-scripts.md`)       |
 | 2. Prompter engine         | Done; device checks pending (`docs/qa/stage-2-prompter.md`)      |
-| 3. Recording and review    | Next (3a, then 3b)                                               |
+| 3. Recording and review    | 3a done (device checks pending); 3b next                         |
 | 4–7                        | Not started                                                      |
 
 ## Waiting on Delight
@@ -34,6 +34,8 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 | W10 | **Decision:** remote control for glass rigs (Bluetooth clickers)     | Stage 2 (added early) | Default: not in v1.                                                                                                                                                                                                                                                  |
 | W11 | **Run the Stage 1 device checks** (long-script typing on the low-end Android) | Stage 1 | `docs/qa/stage-1-scripts.md`. |
 | W13 | **Run the Stage 2 device checks** (smoothness at 60/90/120 Hz, pinch, mirror) | Stage 2 | `docs/qa/stage-2-prompter.md`. |
+| W14 | **Run the Stage 3 device checks** (permissions, layouts, interruptions, 10-minute take) | Stage 3a | `docs/qa/stage-3-recording.md`. |
+| W15 | **Decision:** front-camera video mirrored when saved? Max length / default quality? | Stage 3 | Defaults: not mirrored; 1080p30, limited only by storage. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Flows: kill mid-edit, delete+undo, delete+restore. |
 
 ## Decisions
@@ -55,11 +57,16 @@ Stages 0–2 are done and merged locally to `main` (see assumption A1). Their de
 - **A10. Word count** uses `Intl.Segmenter` when the JS engine has it; otherwise whitespace tokens plus CJK characters ÷ 1.5. Hermes support for `Intl.Segmenter` is unverified; either path gives a sensible count.
 - **A11. "Export all"** produces one human-readable `.txt` (`===== Title =====` blocks) via the share sheet, so users can save it to Drive, email or WhatsApp.
 - **A12. Purge** of scripts deleted more than 30 days ago runs at each app launch.
-- **A13. Recording button** in the editor is visible but disabled until Stage 3.
+- **A13. Recording button** in the editor was disabled until Stage 3; it is now enabled (disabled only when the script is empty).
 - **A14. Steppers, not sliders**, for prompter settings: no extra native dependency, precise, and fully accessible (adjustable role). Easy to swap later.
 - **A15. Pinch** shows a live scale on the UI thread and commits the new font size when the fingers lift (one re-render), then puts the same word back on the reading line.
 - **A16. Reduce Motion:** the control bar appears and disappears without animation. Scrolling itself is the feature the user starts, so it is not reduced. The 250 ms speed ramps stay, since they reduce motion jolts.
 - **A17. "Apply to: All scripts / This script only"** in the prompter settings: switching back to "All scripts" removes this script's overrides for every profile.
+- **A19. Auto-stop at the end of the script** is off by default (some people ad-lib a sign-off). It's a recorder setting.
+- **A20. Lens side in landscape:** "landscape left" (home side on the left on iPhone) puts the lens on the right. This follows Apple's/Android's orientation definitions but needs a device check (W14 #4).
+- **A21. Remaining recording time** is estimated from free space with conservative H.264 bitrates (1080p30 ≈ 2.2 MB/s) and a 150 MB reserve; the recorder also gets a file-size limit so the take is finalised before the disk fills.
+- **A22. Leftover takes from a crash:** files that play are kept and listed (with no script) rather than deleted; only unplayable leftovers are removed and logged. This leans toward "never lose the user's work".
+- **A23. Countdown choice** cycles 0/3/5/10 s from a button on the recorder and is saved as a reading setting.
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -195,3 +202,32 @@ Latest stable Expo SDK: **58** (`expo` 58.1.4; SDK 59 is `next`). React Native 0
 
 ### 6. Questions for Delight
 - None new.
+
+## Stage 3a report: Permissions, recorder layout and recording flow
+
+### 1. What was built
+- **State machine** (`recording/machine.ts`): typed reducer, states `idle → permissions → ready → countdown → recording → stopping → review` plus `error`. Each transition is logged as a breadcrumb with state names only. Flip is allowed only in `ready`; Record needs the camera to be ready; scrolling starts only on the camera's own "recording started" event.
+- **Permissions**: the camera adapter interface now has `permissions` (VisionCamera `cameraPermissionStatus`/`requestCameraPermission`, expo-camera `get/request…PermissionsAsync`). `PermissionGate` explains first, then shows what's missing with Open Settings after a refusal. Photo access waits for Save (3b).
+- **Recorder** (`RecorderScreen.tsx`, route `/record/[id]`): camera view with the script as a sibling over it; front profile at the lens edge (top band in portrait, a column on the lens side in landscape); back profile as a bottom strip with a dimmer and a drag handle to move it to the top; all inside the safe area. Countdown with a haptic tick each second and Cancel; orientation lock while recording; elapsed time; remaining time from free space; low-storage, no-storage and low-battery warnings; auto-stop 2 s after the end (setting); flip disabled while recording; reading position kept across flips; errors with Retry.
+- **Files (started early, used by 3a)**: takes are recorded into the cache, moved to `documents/recordings/<id>.mp4`, then the DB row is added. A launch-time sweep adopts playable orphans and removes unplayable leftovers. Basic review screen (expo-video playback, Re-record, Done).
+- Editor's Record button is enabled.
+- **API correction found while checking types:** expo-file-system `File.write()`/`move()` are now async in SDK 58; the existing synchronous call sites were switched to `writeSync`/`moveSync`.
+- No new dependencies.
+
+### 2. Decisions
+- No new ADRs. Assumptions A19–A23.
+
+### 3. Tests
+- Jest: 15 suites, 149 tests (all pass). New: state machine (26, every transition including errors and ignored events), storage/battery budget and text-area layout (9), file moves and leftover clean-up incl. a failed DB insert being recovered on the next launch, and the recordings repository (7), recorder settings (1).
+- Maestro: `.maestro/record-take.yaml` (permissions → countdown cancel → record → review → re-record). Not run here (W12).
+
+### 4. Device checks
+- `docs/qa/stage-3-recording.md` items 1–16 (W14).
+
+### 5. Known issues and risks
+- **Nothing has run on a device.** The camera code is written against the VisionCamera 5 / expo-camera 58 type definitions only.
+- Lens side in landscape (A20) is unverified.
+- The size limit passed to the recorder relies on each library finalising the file at the limit; checked in 3b's device list.
+
+### 6. Questions for Delight
+- W15 (mirroring and quality defaults); defaults applied meanwhile.

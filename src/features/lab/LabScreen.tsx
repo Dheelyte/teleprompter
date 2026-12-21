@@ -165,23 +165,26 @@ export function LabScreen() {
     setRecording(true);
     if (recognitionOn) await startSpeech();
     recordingStartedAt.current = Date.now();
-    await handle.startRecording(target ?? undefined, {
-      onStarted: () =>
-        labLog(`recording started after ${Date.now() - recordingStartedAt.current}ms`),
-      onFinished: (uri) => {
-        clearCrashMarker();
-        const f = new File(uri);
-        labLog(`recording finished ${f.name} ${f.exists ? f.size : 0} bytes`);
-        setLastFile(uri);
-        setRecording(false);
-        void playable(uri).then((p) => labLog(`playable=${String(p)}`));
+    await handle.startRecording(
+      { filePath: target ?? undefined },
+      {
+        onStarted: () =>
+          labLog(`recording started after ${Date.now() - recordingStartedAt.current}ms`),
+        onFinished: (uri) => {
+          clearCrashMarker();
+          const f = new File(uri);
+          labLog(`recording finished ${f.name} ${f.exists ? f.size : 0} bytes`);
+          setLastFile(uri);
+          setRecording(false);
+          void playable(uri).then((p) => labLog(`playable=${String(p)}`));
+        },
+        onError: (e) => {
+          clearCrashMarker();
+          labLog(`recording error ${e.code}: ${e.message}`);
+          setRecording(false);
+        },
       },
-      onError: (e) => {
-        clearCrashMarker();
-        labLog(`recording error ${e.code}: ${e.message}`);
-        setRecording(false);
-      },
-    });
+    );
   }, [lib, config, recognitionOn, startSpeech]);
 
   const stop = useCallback(async () => {
@@ -197,7 +200,7 @@ export function LabScreen() {
     const f = new File(Paths.cache, 'lab-log.txt');
     if (f.exists) f.delete();
     f.create();
-    f.write(`${Platform.OS} ${String(Platform.Version)}\n${formatLabLog(events)}`);
+    f.writeSync(`${Platform.OS} ${String(Platform.Version)}\n${formatLabLog(events)}`);
     await shareFile(f.uri);
   };
 

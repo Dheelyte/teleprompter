@@ -53,7 +53,7 @@ export function writeCrashMarker(lib: CameraLibraryId, filePath: string | null):
   };
   const f = markerFile();
   if (!f.exists) f.create();
-  f.write(JSON.stringify(marker));
+  f.writeSync(JSON.stringify(marker));
 }
 
 export function clearCrashMarker(): void {

@@ -4,7 +4,9 @@ import {
   Camera,
   CommonResolutions,
   useVideoOutput,
+  VisionCamera,
   type Constraint,
+  type PermissionStatus,
   type Recorder,
 } from 'react-native-vision-camera';
 
@@ -51,14 +53,17 @@ function VisionCameraView({
   useImperativeHandle(
     ref,
     () => ({
-      async startRecording(filePath, cb) {
+      async startRecording({ filePath, maxFileSizeBytes }, cb) {
         try {
           if (Platform.OS === 'ios') {
             await videoOutput.setOutputSettings({
               codec: config.codec === 'hevc' ? 'h265' : 'h264',
             });
           }
-          const recorder = await videoOutput.createRecorder({ filePath });
+          const recorder = await videoOutput.createRecorder({
+            filePath,
+            maxFileSize: maxFileSizeBytes && maxFileSizeBytes > 0 ? maxFileSizeBytes : undefined,
+          });
           recorderRef.current = recorder;
           await recorder.startRecording(
             (path) => cb.onFinished(path.startsWith('file://') ? path : `file://${path}`),
@@ -104,8 +109,19 @@ function VisionCameraView({
   );
 }
 
+const toState = (s: PermissionStatus) =>
+  s === 'authorized' ? 'granted' : s === 'not-determined' ? 'undetermined' : 'denied';
+
 export const visionCameraAdapter: CameraAdapter = {
   id: 'vision-camera',
+  permissions: {
+    get: async () => ({
+      camera: toState(VisionCamera.cameraPermissionStatus),
+      microphone: toState(VisionCamera.microphonePermissionStatus),
+    }),
+    requestCamera: () => VisionCamera.requestCameraPermission(),
+    requestMicrophone: () => VisionCamera.requestMicrophonePermission(),
+  },
   capabilities: {
     codecSelectable: Platform.OS === 'ios',
     independentSaveMirror: false,

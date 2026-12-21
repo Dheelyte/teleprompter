@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DbProvider, type Db } from '@/db';
+import { createRecordingsRepository, sweepAtLaunch } from '@/features/recording';
 import { createScriptsRepository } from '@/features/scripts';
 import { initCrashReporting } from '@/lib/crashReporting';
 import { i18next, initI18n } from '@/lib/i18n';
@@ -15,6 +16,8 @@ initCrashReporting();
 
 async function onDbReady(db: Db) {
   await createScriptsRepository(db).purgeExpired();
+  // Not awaited: checking files can take a moment and must not delay the library.
+  void sweepAtLaunch(createRecordingsRepository(db));
 }
 
 export default function RootLayout() {
