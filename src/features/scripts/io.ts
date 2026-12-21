@@ -38,7 +38,7 @@ export async function shareTextFile(title: string, contents: string): Promise<bo
   const file = new File(Paths.cache, `${safeFileName(title)}.txt`);
   if (file.exists) file.delete();
   file.create();
-  file.write(contents);
+  file.writeSync(contents);
   await Sharing.shareAsync(file.uri, { mimeType: 'text/plain', UTI: 'public.plain-text' });
   return true;
 }

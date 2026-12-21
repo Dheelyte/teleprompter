@@ -42,9 +42,15 @@ export class CameraError extends Error {
   }
 }
 
+export type RecordingOptions = {
+  /** Plain filesystem path (no file://), or undefined to let the library choose. */
+  filePath?: string;
+  /** The recorder finalises the file when it reaches this size. */
+  maxFileSizeBytes?: number;
+};
+
 export interface CameraHandle {
-  /** `filePath` is a plain filesystem path (no file://). */
-  startRecording(filePath: string | undefined, callbacks: RecordingCallbacks): Promise<void>;
+  startRecording(options: RecordingOptions, callbacks: RecordingCallbacks): Promise<void>;
   stopRecording(): Promise<void>;
 }
 
@@ -70,8 +76,17 @@ export type CameraCapabilities = {
   preciseStartEvent: boolean;
 };
 
+export type PermissionState = 'granted' | 'denied' | 'undetermined';
+
+export interface CameraPermissions {
+  get(): Promise<{ camera: PermissionState; microphone: PermissionState }>;
+  requestCamera(): Promise<boolean>;
+  requestMicrophone(): Promise<boolean>;
+}
+
 export interface CameraAdapter {
   id: CameraLibraryId;
   capabilities: CameraCapabilities;
+  permissions: CameraPermissions;
   CameraView: (props: CameraViewProps) => React.ReactElement | null;
 }

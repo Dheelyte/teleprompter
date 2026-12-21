@@ -1,4 +1,9 @@
-import { CameraView as ExpoCameraView, type VideoQuality as ExpoVideoQuality } from 'expo-camera';
+import {
+  Camera,
+  CameraView as ExpoCameraView,
+  type PermissionResponse,
+  type VideoQuality as ExpoVideoQuality,
+} from 'expo-camera';
 import { useImperativeHandle, useRef } from 'react';
 import { Platform } from 'react-native';
 
@@ -29,7 +34,7 @@ function ExpoCameraAdapterView({ config, active, style, onReady, onError, ref }:
   useImperativeHandle(
     ref,
     () => ({
-      async startRecording(_filePath, cb) {
+      async startRecording({ maxFileSizeBytes }, cb) {
         const cam = cameraRef.current;
         if (!cam) {
           cb.onError(new CameraError('camera_unavailable'));
@@ -45,6 +50,7 @@ function ExpoCameraAdapterView({ config, active, style, onReady, onError, ref }:
           const result = await cam.recordAsync({
             codec: Platform.OS === 'ios' ? (config.codec === 'hevc' ? 'hvc1' : 'avc1') : undefined,
             progressUpdateInterval: 0.1,
+            maxFileSize: maxFileSizeBytes && maxFileSizeBytes > 0 ? maxFileSizeBytes : undefined,
           });
           clearTimeout(fallback);
           fireStarted();
@@ -86,8 +92,19 @@ function ExpoCameraAdapterView({ config, active, style, onReady, onError, ref }:
   );
 }
 
+const toState = (r: PermissionResponse) =>
+  r.granted ? 'granted' : r.canAskAgain ? 'undetermined' : 'denied';
+
 export const expoCameraAdapter: CameraAdapter = {
   id: 'expo-camera',
+  permissions: {
+    get: async () => ({
+      camera: toState(await Camera.getCameraPermissionsAsync()),
+      microphone: toState(await Camera.getMicrophonePermissionsAsync()),
+    }),
+    requestCamera: async () => (await Camera.requestCameraPermissionsAsync()).granted,
+    requestMicrophone: async () => (await Camera.requestMicrophonePermissionsAsync()).granted,
+  },
   capabilities: {
     codecSelectable: Platform.OS === 'ios',
     independentSaveMirror: true,
