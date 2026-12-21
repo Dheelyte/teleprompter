@@ -4,9 +4,9 @@ _Last updated: 2026-12-21 (session 2)_
 
 ## Current stage
 
-**Stage 7: Release** next, on branch `stage-7-release` from `main`.
+**All stages (0–7) are done in code.** What remains needs Delight: accounts, device checks, decisions and the releases themselves (Waiting on Delight below). Fixing reported results comes before any new work.
 
-Stages 0–6 are done and merged locally to `main` (see assumption A1). All device checks are waiting on Delight. Voice mode is built and hidden behind its flags until the go/no-go (W22).
+Stages 0–7 are done and merged locally to `main` (see assumption A1). All device checks are waiting on Delight. Voice mode is built and hidden behind its flags until the go/no-go (W22).
 
 ## Done / in progress
 
@@ -19,7 +19,7 @@ Stages 0–6 are done and merged locally to `main` (see assumption A1). All devi
 | 4. Internal beta           | Done (code); builds and uploads waiting on W2–W4, W7, W20         |
 | 5. Voice-paced scrolling   | Done (code, flags off); go/no-go and real-speaker timelines pending (W22, W23) |
 | 6. Polish                  | Done; brand assets (W25) and device checks (W27) pending           |
-| 7. Release                 | Not started                                                      |
+| 7. Release                 | Done (prepared); measurements, store forms and releases are Delight's (W28–W31) |
 
 ## Waiting on Delight
 
@@ -50,8 +50,12 @@ Stages 0–6 are done and merged locally to `main` (see assumption A1). All devi
 | W25 | **Decision (Stage 6): visual identity**: logo, colours, fonts | Stage 6 | Neutral design meanwhile. Colours live in `src/ui/tokens.ts`; the contrast test checks any new palette. |
 | W26 | **Privacy policy URL** (`expo.extra.privacyPolicyUrl`): I'll draft the policy in Stage 7; you review and host it | Stage 6 | The Settings link is hidden while empty. |
 | W27 | **Run the Stage 6 checks**: VoiceOver/TalkBack on every screen, large text, dark mode, RTL scripts | Stage 6 | `docs/qa/stage-6-accessibility.md`. |
+| W28 | **EAS Update setup** after `eas init` (W2): run `eas update:configure` to add the updates URL (blocked for me by the deny rules, and it needs a login). The runtime policy (`fingerprint`) is already set | Stage 7 | `docs/release/release-process.md`. |
+| W29 | **Measure the budgets**: cold start on the low-end Android, download sizes, memory over 20 record/review cycles | Stage 7 | `docs/release/budgets.md`; record sizes with `scripts/size-report.js`. |
+| W30 | **Review and submit the store forms**: App Store privacy labels, Play Data Safety, age ratings; **review and host the privacy policy** (then fill W26). Open question: whether the EAS Update client ID must be declared | Stage 7 | `docs/release/store-privacy.md`, `privacy-policy-draft.md`, `age-rating-and-screenshots.md`. |
+| W31 | **Decision: business model and paid features** (before Stage 7) | Stage 7 | Default: everything free. |
 | W21 | **Camera library final pick** from the Stage 0 spikes (W6) | Stage 4 | expo-camera was removed in Stage 4 as the plan requires before the first beta (VisionCamera, ADR 0001). To run the Stage 0 spikes with both libraries, build the `spikes-both-cameras` git tag. If the spikes favour expo-camera, I'll swap the adapter back. |
-| W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Flows: kill mid-edit, delete+undo, delete+restore. |
+| W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. 8 flows: onboarding, scripts (kill mid-edit, delete+undo, delete+restore), prompter (play/pause/speed, modes), recording (record-take, save+delete). Install a preview or dev build, then `maestro test .maestro`. Recording flows need a camera (the emulator’s virtual camera works). |
 
 ## Decisions
 
@@ -385,3 +389,30 @@ The plan says to remove the unused camera library before the first beta "using w
 
 ### 6. Questions for Delight
 - W25–W27.
+
+## Stage 7 report: Release (prepared)
+
+### 1. What was built
+- **EAS Update:** `expo-updates` added; runtime version policy **`fingerprint`**, so an update can only reach binaries with identical native code. Updates are checked on launch and applied on the next launch, never mid-session. The updates URL needs `eas update:configure` after `eas init` (W28).
+- **Budgets:** `docs/release/budgets.md`, with step-by-step measurement of cold start (`am start -W`, median of 10), download size (`bundletool get-size`, App Store Connect) and memory over 20 record/review cycles (Android Studio). `scripts/size-report.js` logs sizes to `docs/release/sizes.csv` and flags growth over 2 MB.
+- **Store drafts:** privacy labels and Data Safety from an audit of every network path (`docs/release/store-privacy.md`); privacy policy draft; age-rating answers (4+ / Everyone) and an 8-screen screenshot plan.
+- **Release process:** channels, versioning, Play staged rollout 5→20→50→100%, App Store phased release, a 99.8% crash-free gate at each step (`docs/release/release-process.md`).
+- **Runbook:** halting rollouts, hotfix paths (JS update vs store build), EAS Update rollback (republish / roll back to embedded), Sentry triage table (`docs/runbook.md`).
+- **New dependency:** `expo-updates` (required for EAS Update and its runtime-version policy).
+
+### 2. Decisions
+- Fingerprint runtime policy rather than `appVersion`: it's automatic, so a forgotten version bump can't ship an incompatible update.
+
+### 3. Tests
+- Jest: 25 suites, 283 tests (all pass). New: size report (3). `expo-doctor` 20/20 with `expo-updates`.
+
+### 4. Device checks
+- W29 (budgets). The beta itself (W20) exercises the update channel once W28 is done.
+
+### 5. Known issues and risks
+- **Open privacy question:** whether the EAS Update `EAS-Client-ID` (random, per install) needs declaring as a Device ID on the App Store label and Play Data Safety. The draft covers both answers. It must be confirmed against Expo's documentation at submission time.
+- The production bundle identifier and package are still placeholders (W7); they must be final before the first store upload, because they can't change afterwards.
+- No production build has been made from this machine (no EAS login), so the native build of the whole app (including `modules/exclude-from-backup` and every config plugin) is unverified until W2.
+
+### 6. Questions for Delight
+- W28–W31, plus the earlier open items.
