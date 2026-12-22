@@ -62,6 +62,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | W34 | **Before/after screenshots** (360×640 and a large emulator, both themes, recorder front/back/recording) | Design refresh | No emulator here. `docs/design/README.md` explains how; `.maestro/screenshots.yaml` takes the "after" set. |
 | W35 | **Install the new development build** (Android) | Design refresh | https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/d961534e-1cb3-4a5b-946b-8eed9ad70bca (**finished 2026-12-22**; APK: https://expo.dev/artifacts/eas/SZOXu7MhtSX6r7c0ZK_dvLkdUsj5WjL8RDcR-Ix-xnM.apk). It's a dev client: run `npx expo start` and open the project from it. |
 | W36 | **Decision: reading font for Yoruba, Igbo and Hausa scripts** | Design refresh | Atkinson Hyperlegible Next lacks the dot-below letters (ẹ ọ ṣ ị ụ) and the hooked letters, so those scripts are drawn in the system font (never mixed). Option: add Andika or Noto Sans (both OFL) for user text. ADR 0005. |
+| W37 | **Smoke test the first build with R8 enabled** | App size (ADR 0006) | Open every screen, record a take, play it, save it to the gallery, share it, and try voice scrolling. R8 can strip classes that only fail at runtime. Report any crash with what you tapped. |
 | W21 | **Camera library final pick** from the Stage 0 spikes (W6) | Stage 4 | expo-camera was removed in Stage 4 as the plan requires before the first beta (VisionCamera, ADR 0001). To run the Stage 0 spikes with both libraries, build the `spikes-both-cameras` git tag. If the spikes favour expo-camera, I'll swap the adapter back. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Updated for the design refresh (tabs, New script sheet, testIDs instead of visible text; the sample script now comes through onboarding). 8 flows: onboarding, scripts (kill mid-edit, delete+undo, delete+restore), prompter (play/pause/speed, modes), recording (record-take, save+delete). Install a preview or dev build, then `maestro test .maestro`. Recording flows need a camera (the emulator’s virtual camera works). |
 
@@ -119,6 +120,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 - **A45. "Done" in the review screen** is the ✕ in its header (label "Done"), so the four actions the brief lists stay at the bottom.
 - **A46. "Reset all settings"** (Settings, at the bottom, after a confirmation) resets reading, all layouts, recorder options and per-script overrides, and turns usage statistics off. It keeps scripts, recordings, onboarding state and the flags cache. It runs in one transaction.
 - **A47. Tab headers** show the large title on the same row as the ⋯ and don't collapse (Delight, 2026-12-22).
+- **A48. App size, no rewrite:** Delight asked for a Swift/Kotlin rewrite because of app size. I recommended fixing the Android packaging instead (ADR 0006): ARM-only builds, R8, compressed libraries in the preview APK. Delight can overturn this.
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -564,3 +566,7 @@ It's a development client, so it needs `npx expo start` on the same network to l
 - **Tab headers:** "Scripts", "Recordings" and "Settings" are on the same row as the ⋯ (A47).
 - **Reset all settings:** a button at the bottom of Settings, behind a confirmation (A46). Tested in the settings repository tests.
 - **Build:** `npx eas-cli build --profile preview --platform android` **finished 2026-12-22**. APK: https://expo.dev/artifacts/eas/oyriQXjhLpRn_oBhIdQqi3927P2gwg6s4-l2qnAHbT4.apk (logs: https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/74a69b41-3819-49fc-9902-866b8fc076a8). It's standalone, and also covers the W32 re-test and the W33 checks that don't need the Lab.
+
+## 2026-12-22: Android app size (ADR 0006)
+
+The preview APK was 140 MB, and 68 MB of that was emulator-only x86 code. The rest was mainly uncompressed native libraries. Preview, beta and production now build ARM only, with R8 and resource shrinking, and the preview APK compresses its libraries. Development builds keep x86 for emulators. I checked the generated Gradle settings with a local prebuild. No rewrite (A48). The first R8 build needs a smoke test (W37).
