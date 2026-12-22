@@ -1,0 +1,16 @@
+appId: com.primerly.teleprompter
+name: Floating prompter - asks for "Display over other apps" first (Android)
+tags:
+  - android
+---
+# Run on a fresh install (the permission is off). The system settings screen and
+# the overlay itself are outside the app, so they're checked by hand: docs/qa/overlay.md.
+- runFlow: common/sample-script.yaml
+- tapOn:
+    id: editor-menu
+- tapOn:
+    id: show-over-apps
+- assertVisible: 'Allow the prompter over other apps?'
+- tapOn: 'Cancel'
+- assertVisible:
+    id: body-input

@@ -63,6 +63,8 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | W35 | **Install the new development build** (Android) | Design refresh | https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/d961534e-1cb3-4a5b-946b-8eed9ad70bca (**finished 2026-12-22**; APK: https://expo.dev/artifacts/eas/SZOXu7MhtSX6r7c0ZK_dvLkdUsj5WjL8RDcR-Ix-xnM.apk). It's a dev client: run `npx expo start` and open the project from it. |
 | W36 | **Decision: reading font for Yoruba, Igbo and Hausa scripts** | Design refresh | Atkinson Hyperlegible Next lacks the dot-below letters (ẹ ọ ṣ ị ụ) and the hooked letters, so those scripts are drawn in the system font (never mixed). Option: add Andika or Noto Sans (both OFL) for user text. ADR 0005. |
 | W37 | **Smoke test the first build with R8 enabled** | App size (ADR 0006) | Open every screen, record a take, play it, save it to the gallery, share it, and try voice scrolling. R8 can strip classes that only fail at runtime. Report any crash with what you tapped. |
+| W38 | **Decision: floating prompter on iPhone** | Floating prompter (ADR 0007) | iOS can't draw over other apps. The only option is a Picture-in-Picture window with the scrolling text: small, play/pause only, some App Review risk, and it needs a Mac. Build it, or leave it Android-only? |
+| W39 | **Device checks: floating prompter** | Floating prompter | `docs/qa/overlay.md`: permission, use over a camera app, closing and speed, languages, a 10-minute session. Maestro: `.maestro/overlay-permission.yaml` (Android only; on iOS run Maestro with `--exclude-tags android`). |
 | W21 | **Camera library final pick** from the Stage 0 spikes (W6) | Stage 4 | expo-camera was removed in Stage 4 as the plan requires before the first beta (VisionCamera, ADR 0001). To run the Stage 0 spikes with both libraries, build the `spikes-both-cameras` git tag. If the spikes favour expo-camera, I'll swap the adapter back. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Updated for the design refresh (tabs, New script sheet, testIDs instead of visible text; the sample script now comes through onboarding). 8 flows: onboarding, scripts (kill mid-edit, delete+undo, delete+restore), prompter (play/pause/speed, modes), recording (record-take, save+delete). Install a preview or dev build, then `maestro test .maestro`. Recording flows need a camera (the emulator’s virtual camera works). |
 
@@ -121,6 +123,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 - **A46. "Reset all settings"** (Settings, at the bottom, after a confirmation) resets reading, all layouts, recorder options and per-script overrides, and turns usage statistics off. It keeps scripts, recordings, onboarding state and the flags cache. It runs in one transaction.
 - **A47. Tab headers** show the large title on the same row as the ⋯ and don't collapse (Delight, 2026-12-22).
 - **A48. App size, no rewrite:** Delight asked for a Swift/Kotlin rewrite because of app size. I recommended fixing the Android packaging instead (ADR 0006): ARM-only builds, R8, compressed libraries in the preview APK. Delight can overturn this.
+- **A49. Floating prompter (Android):** opened from the editor's ⋯ menu ("Show over other apps"). It uses the front-camera layout and the script's overrides. A speed change made in it is saved when it closes, to the script's own speed if it has one, otherwise to the shared speed. No foreground service, and no voice scrolling in the overlay (ADR 0007). A6 is changed: `SYSTEM_ALERT_WINDOW` is no longer blocked.
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -572,3 +575,12 @@ It's a development client, so it needs `npx expo start` on the same network to l
 The preview APK was 140 MB, and 68 MB of that was emulator-only x86 code. The rest was mainly uncompressed native libraries. Preview, beta and production now build ARM only, with R8 and resource shrinking, and the preview APK compresses its libraries. Development builds keep x86 for emulators. I checked the generated Gradle settings with a local prebuild. No rewrite (A48). The first R8 build needs a smoke test (W37).
 
 - **Build:** preview build 8e909eac **finished 2026-12-22**. The APK is **32 MB, down from 140 MB**. APK: https://expo.dev/artifacts/eas/-6YL3ONL2GatW-zwgHOhRaWN1Wv0u837PUCCJIi_wpE.apk (logs: https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/8e909eac-6ce1-4502-a525-a190dc6c21ba). Inside: arm64 libraries 10.3 MB, 32-bit ARM libraries 9.0 MB, JS bundle 5.8 MB, dex 4.8 MB. The R8 smoke test (W37) is still to do on a phone.
+
+## 2026-12-22: floating prompter over other apps (ADR 0007)
+
+Delight asked for it, so it moves out of "not in v1".
+- **Android:** a local Kotlin module (`modules/prompt-overlay`, no new dependency) draws a draggable, resizable panel over other apps. It has play/pause, − and +, close, tap-to-play and hand scrolling. The script scrolls on the main thread's Choreographer.
+- **Where:** the editor's ⋯ menu → Show over other apps. It asks for "Display over other apps" first, then opens by itself when the user comes back.
+- **Tests:** unit tests for the options and the speed saving, plus a Maestro flow for the permission prompt. I checked autolinking and the merged manifest with a local prebuild.
+- **Not checked:** the Kotlin compiles only on EAS (this machine has no Android SDK), and nothing has run on a device (W39).
+- **iPhone:** waiting on Delight (W38).
