@@ -594,3 +594,4 @@ Delight: "Build it for iPhone too". `modules/prompt-overlay/ios`:
 - Adds the `audio` background mode, which PiP needs. This carries an App Review risk (ADR 0007).
 - The JS side shows a message if the window doesn't open.
 - I compile-checked it with an EAS iOS simulator build. Nothing has run on an iPhone (W39; needs W3).
+- **Build:** iOS simulator build ab13fa29 **finished 2026-12-22**, so the Swift compiles. Simulator app: https://expo.dev/artifacts/eas/P33PrzOgTrnKv3qeVrOcA2bMOudM355naUpgw3j64l8.tar.gz (logs: https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/ab13fa29-5bb6-44eb-af91-ef6f26cae351).
