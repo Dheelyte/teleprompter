@@ -1,6 +1,6 @@
 # 0007: Floating prompter over other apps
 
-Date: 2026-12-22 · Status: accepted (Android); iOS waiting on Delight (W38)
+Date: 2026-12-22 · Status: accepted (Android and iOS)
 
 ## Context
 
@@ -19,14 +19,15 @@ Delight asked for the prompter to float over other apps: camera apps, social vid
 - A speed change made in the overlay is saved when it closes: to the script if the script has its own speed, otherwise to the shared reading speed.
 - Voice scrolling isn't offered in the overlay. The other app usually holds the microphone while it records.
 
-**iOS:** not possible in the same form, because iOS doesn't let apps draw over other apps. The only route is Picture-in-Picture: render the scrolling text into a video layer and show it in a PiP window. Some teleprompter apps do this. Its drawbacks:
+**iOS (Delight, 2026-12-22: "Build it for iPhone too"):** iOS doesn't let apps draw over other apps, so the floating prompter is a Picture-in-Picture window. The code is in `modules/prompt-overlay/ios`, with no new dependency.
 
-- small, fixed aspect ratio
-- no buttons except play/pause
-- App Review risk, because PiP is meant for video
-- it needs a Mac to build and test
-
-This decision is Delight's (W38).
+- `PipPrompter` draws the visible slice of the script with TextKit into 960×640 BGRA pixel buffers (3:2, 2× scale). It sends them to an `AVSampleBufferDisplayLayer` that backs `AVPictureInPictureController(contentSource:)`. A frame is drawn only when the text has moved.
+- A 30 Hz `DispatchSourceTimer` on the main queue moves the scroll position. Display links stop in the background; this timer keeps running.
+- The window's ▶/⏸ plays and pauses. Its skip buttons jump by that many seconds of reading. Speed and text size come from the app's settings, because PiP allows no other buttons.
+- Picture in Picture needs a playback audio session (`.playback` with `.mixWithOthers`, so other audio keeps playing) and the `audio` background mode (`UIBackgroundModes`). The layer sits in the key window, behind the app's views.
+- If the window never opens (PiP turned off in Settings, or not possible within 3 s), the app shows a message.
+- **App Review risk:** PiP and the audio background mode are meant for video and audio playback. Apple may question a text prompter that uses them. A rejection would mean dropping the feature on iOS or arguing the case; it doesn't affect the rest of the app.
+- **Not tested on an iPhone:** the Swift compiles on EAS (simulator build), but there's no Mac or Apple membership (W3/A38). Behaviour needs a real iPhone (W39).
 
 ## Consequences
 

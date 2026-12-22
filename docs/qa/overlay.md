@@ -1,4 +1,4 @@
-# Device checks: floating prompter over other apps (Android)
+# Device checks: floating prompter over other apps
 
 **Build:** preview or development build. **Phones:** any Android phone. A low-end one and one on Android 14 or newer are the most useful.
 
@@ -41,3 +41,21 @@ Leave it scrolling over another app for 10 minutes. Does it keep going, or does 
 ## Report back
 
 Phone model, Android version, the answers above, and screenshots of anything wrong.
+
+## iPhone (Picture in Picture)
+
+Needs an iPhone build (W3). Check that Settings › General › Picture in Picture › Start PiP Automatically is on.
+
+1. Open a script → **⋯** → **Show over other apps**. A small window with the script should appear.
+2. Swipe up to the home screen. The window should stay. Open Camera (or Instagram or TikTok) on the front camera.
+3. Tap the window to show its controls. ▶ starts scrolling and ⏸ pauses. The skip buttons jump back or forward by about 15 seconds of reading.
+4. Pinch the window to make it bigger. Drag it near the top, close to the camera.
+5. Record a 30-second video while it scrolls.
+
+Report:
+- Does the window appear?
+- Is the text readable at the default size and at the largest window size?
+- Is the scrolling smooth?
+- Does it keep scrolling while Camera records?
+- Does music you're playing keep playing?
+- Does closing the window (✕) bring nothing up, or does it reopen the app?

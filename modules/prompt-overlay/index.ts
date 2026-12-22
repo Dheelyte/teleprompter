@@ -29,7 +29,8 @@ export type OverlayOptions = {
   labels: OverlayLabels;
 };
 
-type Events = { onClose: (e: { wpm: number }) => void };
+/** `failed`: iOS only, the Picture-in-Picture window never opened. */
+type Events = { onClose: (e: { wpm: number; failed?: boolean }) => void };
 
 declare class PromptOverlayNative extends NativeModule<Events> {
   canDrawOverlays(): boolean;
@@ -40,13 +41,19 @@ declare class PromptOverlayNative extends NativeModule<Events> {
 }
 
 const native =
-  Platform.OS === 'android'
+  Platform.OS === 'android' || Platform.OS === 'ios'
     ? requireOptionalNativeModule<PromptOverlayNative>('PromptOverlay')
     : null;
 
+/** Which kind of floating window this platform uses. */
+export const overlayKind: 'window' | 'pip' = Platform.OS === 'ios' ? 'pip' : 'window';
+
 /**
- * Floating prompter over other apps. Android only ("Display over other apps");
- * iOS doesn't allow drawing over other apps, so everything here is a no-op there.
+ * Floating prompter over other apps.
+ * - Android: a panel drawn over other apps ("Display over other apps" permission).
+ * - iOS: apps can't draw over other apps, so it's a Picture-in-Picture window
+ *   showing the script as live video. No permission; canDrawOverlays() reports
+ *   whether the device supports Picture in Picture.
  */
 export const promptOverlay = {
   isAvailable: (): boolean => native !== null,
@@ -57,6 +64,6 @@ export const promptOverlay = {
   show: (options: OverlayOptions, leaveApp = true): boolean =>
     native?.show(options, leaveApp) ?? false,
   hide: (): void => native?.hide(),
-  onClose: (cb: (wpm: number) => void): EventSubscription | null =>
-    native?.addListener('onClose', (e) => cb(e.wpm)) ?? null,
+  onClose: (cb: (wpm: number, failed: boolean) => void): EventSubscription | null =>
+    native?.addListener('onClose', (e) => cb(e.wpm, e.failed === true)) ?? null,
 };
