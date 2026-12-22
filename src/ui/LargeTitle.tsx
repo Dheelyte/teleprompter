@@ -1,83 +1,47 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  type SharedValue,
-} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from './AppText';
 import { useTheme } from './theme';
 import { MIN_TOUCH, spacing } from './tokens';
 
-/** Scroll position for a tab screen whose large title collapses into the header. */
-export function useLargeTitle() {
-  const y = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((e) => {
-    y.value = e.contentOffset.y;
-  });
-  return { y, onScroll };
-}
-
 /**
- * Header for the main tabs: `bg` colour, no divider. The small title fades in
- * once the large title has scrolled away.
+ * Header for the main tabs: the large Barlow title and the screen's actions
+ * (e.g. ⋯) on one row, on `bg` with no divider. It stays put while the list
+ * scrolls. At large text sizes the title wraps; the actions stay on the right.
  */
-export function TabHeader({
-  title,
-  y,
-  right,
-}: {
-  title: string;
-  y: SharedValue<number>;
-  right?: ReactNode;
-}) {
+export function TabHeader({ title, right }: { title: string; right?: ReactNode }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const small = useAnimatedStyle(() => ({
-    opacity: interpolate(y.value, [28, 48], [0, 1], 'clamp'),
-  }));
   return (
     <View
       style={[
         styles.header,
         {
-          paddingTop: insets.top,
+          paddingTop: insets.top + spacing.sm,
           backgroundColor: colors.bg,
           paddingLeft: insets.left + spacing.edge,
-          paddingRight: insets.right + spacing.sm,
+          paddingRight: insets.right + (right ? spacing.sm : spacing.edge),
         },
       ]}
     >
-      <Animated.View
-        style={[styles.smallWrap, small]}
-        importantForAccessibility="no-hide-descendants"
-        accessibilityElementsHidden
-      >
-        <AppText variant="headerTitle" numberOfLines={1}>
-          {title}
-        </AppText>
-      </Animated.View>
-      <View style={styles.right}>{right}</View>
+      <AppText variant="screenTitle" accessibilityRole="header" style={styles.title}>
+        {title}
+      </AppText>
+      {right ? <View style={styles.right}>{right}</View> : null}
     </View>
   );
 }
 
-/** Barlow Condensed 36 title at the top of a tab's content. */
-export function LargeTitle({ title }: { title: string }) {
-  return (
-    <AppText variant="screenTitle" accessibilityRole="header" style={styles.large}>
-      {title}
-    </AppText>
-  );
-}
-
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH },
-  smallWrap: { flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: MIN_TOUCH,
+    paddingBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  title: { flex: 1 },
   right: { flexDirection: 'row', alignItems: 'center' },
-  large: { marginTop: spacing.xs, marginBottom: spacing.lg },
 });

@@ -60,6 +60,25 @@ export function createSettingsRepository(db: Db) {
     clearScriptOverrides: async (id: string) => {
       await db.run('DELETE FROM settings WHERE key = ?', [KEY.script(id)]);
     },
+    /**
+     * "Reset all settings": reading, layouts, recorder options and every
+     * per-script override go back to their defaults, and usage statistics go
+     * back to off. Scripts, recordings, onboarding state and internal caches
+     * (e.g. flags) are untouched. One transaction, so it's all or nothing.
+     */
+    resetAll: async (): Promise<void> => {
+      const app = clampAppPrefs(await read(KEY.app));
+      await db.transaction(async (tx) => {
+        await tx.run(
+          "DELETE FROM settings WHERE key IN (?, ?) OR key LIKE 'layout:%' OR key LIKE 'script:%'",
+          [KEY.reading, KEY.recorder],
+        );
+        await tx.run(
+          'INSERT INTO settings (key, json) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET json = excluded.json',
+          [KEY.app, JSON.stringify(clampAppPrefs({ ...app, analyticsOptIn: false }))],
+        );
+      });
+    },
     /** Generic JSON storage for small app state (e.g. the flags cache). */
     readRaw: read,
     writeRaw: write,

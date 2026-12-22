@@ -403,7 +403,14 @@
     "afterSave": "After saving to the gallery",
     "afterSaveAsk": "Ask",
     "afterSaveRemove": "Remove app copy",
-    "afterSaveKeep": "Keep both"
+    "afterSaveKeep": "Keep both",
+    "resetAll": "Reset all settings",
+    "resetNote": "Your scripts and recordings are kept.",
+    "resetTitle": "Reset all settings?",
+    "resetBody": "Speed, text, layout and recording settings go back to how they were when you installed the app, including settings you saved for single scripts. Usage statistics are turned off. Your scripts and recordings are kept.",
+    "resetConfirm": "Reset",
+    "resetDone": "Settings reset",
+    "resetFailed": "Couldn't reset the settings. Nothing was changed."
   },
   "tabs": {
     "scripts": "Scripts",

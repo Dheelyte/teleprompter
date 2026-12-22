@@ -13,12 +13,10 @@ import {
   EmptyState,
   Fab,
   IconButton,
-  LargeTitle,
   SearchField,
   Snackbar,
   TabHeader,
   spacing,
-  useLargeTitle,
   useTheme,
   type SnackbarMessage,
 } from '@/ui';
@@ -43,7 +41,6 @@ export function LibraryScreen({
   const { colors } = useTheme();
   const router = useRouter();
   const repo = useScriptsRepository();
-  const { y, onScroll } = useLargeTitle();
   const [query, setQuery] = useState('');
   const { items } = useScriptList(query);
   const [snack, setSnack] = useState<SnackbarMessage | null>(null);
@@ -131,7 +128,6 @@ export function LibraryScreen({
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <TabHeader
         title={t('library.title')}
-        y={y}
         right={
           <IconButton
             icon="ellipsis-horizontal"
@@ -155,11 +151,8 @@ export function LibraryScreen({
           />
         )}
         itemLayoutAnimation={LinearTransition.duration(200)}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
         ListHeaderComponent={
           <View style={styles.header}>
-            <LargeTitle title={t('library.title')} />
             {noScripts ? null : (
               <SearchField
                 testID="search-input"

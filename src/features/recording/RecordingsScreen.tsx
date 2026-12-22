@@ -12,13 +12,11 @@ import {
   Chip,
   EmptyState,
   Icon,
-  LargeTitle,
   PressableScale,
   Snackbar,
   TabHeader,
   radius,
   spacing,
-  useLargeTitle,
   useTheme,
   type SnackbarMessage,
 } from '@/ui';
@@ -38,7 +36,6 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
   const insets = useSafeAreaInsets();
   const { items, totalBytes } = useRecordings(scriptId);
   const actions = useTakeActions();
-  const { y, onScroll } = useLargeTitle();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [snack, setSnack] = useState<SnackbarMessage | null>(null);
@@ -160,7 +157,7 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       {isTab ? (
-        <TabHeader title={t('recordings.title')} y={y} />
+        <TabHeader title={t('recordings.title')} />
       ) : (
         <Stack.Screen options={{ title: t('recordings.scriptTitle') }} />
       )}
@@ -168,15 +165,8 @@ export function RecordingsScreen({ scriptId }: { scriptId?: string }) {
         data={items ?? []}
         keyExtractor={(r) => r.id}
         renderItem={renderItem}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
         ItemSeparatorComponent={Separator}
-        ListHeaderComponent={
-          <View>
-            {isTab ? <LargeTitle title={t('recordings.title')} /> : null}
-            {summary}
-          </View>
-        }
+        ListHeaderComponent={<View>{summary}</View>}
         ListEmptyComponent={
           items ? (
             <EmptyState
