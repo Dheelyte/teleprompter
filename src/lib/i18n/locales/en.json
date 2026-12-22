@@ -433,6 +433,8 @@
     "permissionTitle": "Allow the prompter over other apps?",
     "permissionBody": "To float your script over another app, such as your camera or a video call, turn on \"Display over other apps\" for this app on the next screen, then come back. Your script stays on your phone.",
     "openSettings": "Open settings",
-    "failed": "The floating prompter couldn't open. Check that \"Display over other apps\" is on for this app."
+    "failed": "The floating prompter couldn't open. Check that \"Display over other apps\" is on for this app.",
+    "pipFailed": "The floating prompter couldn't open. Check that Picture in Picture is on in Settings › General › Picture in Picture.",
+    "pipUnsupported": "This device doesn't support Picture in Picture, so the floating prompter isn't available."
   }
 }

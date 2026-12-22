@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AppState } from 'react-native';
 
-import { promptOverlay } from '../../../modules/prompt-overlay';
+import { overlayKind, promptOverlay } from '../../../modules/prompt-overlay';
 import { useDb } from '@/db';
 import {
   createSettingsRepository,
@@ -14,9 +14,10 @@ import { logger } from '@/lib/logger';
 import { buildOverlayOptions, OVERLAY_PROFILE, speedSaveTarget } from './options';
 
 /**
- * "Show over other apps": shows the script in a floating prompter window
- * (Android). Asks for the "Display over other apps" permission first, with an
+ * "Show over other apps": shows the script in a floating prompter window.
+ * Android asks for the "Display over other apps" permission first, with an
  * explanation, and opens the overlay once the user comes back with it granted.
+ * iOS uses Picture in Picture, which needs no permission (ADR 0007).
  */
 export function useFloatingPrompter() {
   const { t } = useTranslation();
@@ -26,9 +27,14 @@ export function useFloatingPrompter() {
 
   // Save a speed change made in the overlay, the same way the speed pill does.
   useEffect(() => {
-    const sub = promptOverlay.onClose((wpm) => {
+    const sub = promptOverlay.onClose((wpm, failed) => {
       const s = session.current;
       session.current = null;
+      if (failed) {
+        logger.warn('overlay_failed');
+        Alert.alert(t('overlay.pipFailed'));
+        return;
+      }
       if (!s) return;
       void (async () => {
         const reading = await repo.getReading();
@@ -47,7 +53,7 @@ export function useFloatingPrompter() {
       })().catch(() => logger.warn('overlay_speed_save_failed'));
     });
     return () => sub?.remove();
-  }, [repo]);
+  }, [repo, t]);
 
   const open = useCallback(
     async (scriptId: string, body: string) => {
@@ -79,8 +85,15 @@ export function useFloatingPrompter() {
 
   const start = useCallback(
     async (scriptId: string, body: string) => {
+      const pip = overlayKind === 'pip';
       if (promptOverlay.canDrawOverlays()) {
-        if (!(await open(scriptId, body))) Alert.alert(t('overlay.failed'));
+        if (!(await open(scriptId, body)))
+          Alert.alert(pip ? t('overlay.pipFailed') : t('overlay.failed'));
+        return;
+      }
+      // iOS: no permission to ask for; the device lacks Picture in Picture.
+      if (pip) {
+        Alert.alert(t('overlay.pipUnsupported'));
         return;
       }
       Alert.alert(t('overlay.permissionTitle'), t('overlay.permissionBody'), [
