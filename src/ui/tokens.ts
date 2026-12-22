@@ -1,5 +1,5 @@
 /**
- * Design tokens (ADR 0006, visual design). Screens use the semantic colours in
+ * Design tokens (ADR 0005, visual design). Screens use the semantic colours in
  * `ThemeColors`, never raw hex values. Every text/background pair is checked for
  * WCAG AA in `__tests__/contrast.test.ts`.
  */

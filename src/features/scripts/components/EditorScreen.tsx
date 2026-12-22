@@ -13,6 +13,7 @@ import {
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useFloatingPrompter } from '@/features/overlay';
 import { logger } from '@/lib/logger';
 import {
   ActionList,
@@ -104,6 +105,7 @@ export function EditorScreen({ id, recordingsChip }: Props) {
   const editor = useScriptEditor(id);
   const keyboard = useKeyboardVisible();
   const [menu, setMenu] = useState(false);
+  const floating = useFloatingPrompter();
   // Remounts the uncontrolled body input after a paste/import replaces the text.
   const [bodyVersion, setBodyVersion] = useState(0);
   // Re-check the font cover with the (debounced) word count, not per keystroke.
@@ -195,6 +197,11 @@ export function EditorScreen({ id, recordingsChip }: Props) {
             }),
       },
     ]);
+  };
+
+  const onFloat = async () => {
+    await editor.flush();
+    await floating.start(id, editor.draft.current.body);
   };
 
   const goPrompter = async () => {
@@ -329,6 +336,17 @@ export function EditorScreen({ id, recordingsChip }: Props) {
             return (
               <ActionList
                 items={[
+                  ...(floating.available && !editor.isEmpty
+                    ? [
+                        {
+                          key: 'float',
+                          icon: 'albums-outline' as const,
+                          label: t('editor.showOverApps'),
+                          testID: 'show-over-apps',
+                          onPress: run(onFloat),
+                        },
+                      ]
+                    : []),
                   {
                     key: 'paste',
                     icon: 'clipboard-outline',

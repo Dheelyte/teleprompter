@@ -151,7 +151,8 @@
     "deleteTitle": "Move to Recently deleted?",
     "deleteBody": "“{{title}}” stays in Recently deleted for 30 days.",
     "duplicated": "Duplicated. The copy is in your scripts.",
-    "done": "Done"
+    "done": "Done",
+    "showOverApps": "Show over other apps"
   },
   "deleted": {
     "title": "Recently deleted",
@@ -419,5 +420,19 @@
   },
   "units": {
     "seconds_short": "{{n}} s"
+  },
+  "overlay": {
+    "play": "Play",
+    "pause": "Pause",
+    "slower": "Slower",
+    "faster": "Faster",
+    "close": "Close the floating prompter",
+    "move": "Drag to move",
+    "resize": "Drag to resize",
+    "wpmUnit": "wpm",
+    "permissionTitle": "Allow the prompter over other apps?",
+    "permissionBody": "To float your script over another app, such as your camera or a video call, turn on \"Display over other apps\" for this app on the next screen, then come back. Your script stays on your phone.",
+    "openSettings": "Open settings",
+    "failed": "The floating prompter couldn't open. Check that \"Display over other apps\" is on for this app."
   }
 }
