@@ -570,3 +570,5 @@ It's a development client, so it needs `npx expo start` on the same network to l
 ## 2026-12-22: Android app size (ADR 0006)
 
 The preview APK was 140 MB, and 68 MB of that was emulator-only x86 code. The rest was mainly uncompressed native libraries. Preview, beta and production now build ARM only, with R8 and resource shrinking, and the preview APK compresses its libraries. Development builds keep x86 for emulators. I checked the generated Gradle settings with a local prebuild. No rewrite (A48). The first R8 build needs a smoke test (W37).
+
+- **Build:** preview build 8e909eac **finished 2026-12-22**. The APK is **32 MB, down from 140 MB**. APK: https://expo.dev/artifacts/eas/-6YL3ONL2GatW-zwgHOhRaWN1Wv0u837PUCCJIi_wpE.apk (logs: https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/8e909eac-6ce1-4502-a525-a190dc6c21ba). Inside: arm64 libraries 10.3 MB, 32-bit ARM libraries 9.0 MB, JS bundle 5.8 MB, dex 4.8 MB. The R8 smoke test (W37) is still to do on a phone.
