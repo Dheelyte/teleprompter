@@ -584,3 +584,4 @@ Delight asked for it, so it moves out of "not in v1".
 - **Tests:** unit tests for the options and the speed saving, plus a Maestro flow for the permission prompt. I checked autolinking and the merged manifest with a local prebuild.
 - **Not checked:** the Kotlin compiles only on EAS (this machine has no Android SDK), and nothing has run on a device (W39).
 - **iPhone:** waiting on Delight (W38).
+- **Build:** preview build c43ef065 **finished 2026-12-22**, so the Kotlin module compiles. APK: https://expo.dev/artifacts/eas/6rjaN2INNuar9Fi2ycTtCjor36TTfFkPjbp3ah8XV6c.apk (logs: https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/c43ef065-4751-451b-886b-00d34de4d5e9). It covers W32, W37 and W39.
