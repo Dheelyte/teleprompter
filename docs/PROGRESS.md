@@ -63,7 +63,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | W35 | **Install the new development build** (Android) | Design refresh | https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/d961534e-1cb3-4a5b-946b-8eed9ad70bca (**finished 2026-12-22**; APK: https://expo.dev/artifacts/eas/SZOXu7MhtSX6r7c0ZK_dvLkdUsj5WjL8RDcR-Ix-xnM.apk). It's a dev client: run `npx expo start` and open the project from it. |
 | W36 | **Decision: reading font for Yoruba, Igbo and Hausa scripts** | Design refresh | Atkinson Hyperlegible Next lacks the dot-below letters (ẹ ọ ṣ ị ụ) and the hooked letters, so those scripts are drawn in the system font (never mixed). Option: add Andika or Noto Sans (both OFL) for user text. ADR 0005. |
 | W37 | **Smoke test the first build with R8 enabled** | App size (ADR 0006) | Open every screen, record a take, play it, save it to the gallery, share it, and try voice scrolling. R8 can strip classes that only fail at runtime. Report any crash with what you tapped. |
-| W38 | **Decision: floating prompter on iPhone** | Floating prompter (ADR 0007) | iOS can't draw over other apps. The only option is a Picture-in-Picture window with the scrolling text: small, play/pause only, some App Review risk, and it needs a Mac. Build it, or leave it Android-only? |
+| W38 | ~~Decision: floating prompter on iPhone~~ **Decided 2026-12-22: build it** (Picture in Picture, ADR 0007). | Floating prompter | Built. To test it on an iPhone you need the Apple Developer membership or a Mac with Xcode (W3). |
 | W39 | **Device checks: floating prompter** | Floating prompter | `docs/qa/overlay.md`: permission, use over a camera app, closing and speed, languages, a 10-minute session. Maestro: `.maestro/overlay-permission.yaml` (Android only; on iOS run Maestro with `--exclude-tags android`). |
 | W21 | **Camera library final pick** from the Stage 0 spikes (W6) | Stage 4 | expo-camera was removed in Stage 4 as the plan requires before the first beta (VisionCamera, ADR 0001). To run the Stage 0 spikes with both libraries, build the `spikes-both-cameras` git tag. If the spikes favour expo-camera, I'll swap the adapter back. |
 | W12 | Run the Maestro flows (`maestro test .maestro`) on an emulator or USB Android | Stage 1 | No emulator here. Updated for the design refresh (tabs, New script sheet, testIDs instead of visible text; the sample script now comes through onboarding). 8 flows: onboarding, scripts (kill mid-edit, delete+undo, delete+restore), prompter (play/pause/speed, modes), recording (record-take, save+delete). Install a preview or dev build, then `maestro test .maestro`. Recording flows need a camera (the emulator’s virtual camera works). |
@@ -583,5 +583,14 @@ Delight asked for it, so it moves out of "not in v1".
 - **Where:** the editor's ⋯ menu → Show over other apps. It asks for "Display over other apps" first, then opens by itself when the user comes back.
 - **Tests:** unit tests for the options and the speed saving, plus a Maestro flow for the permission prompt. I checked autolinking and the merged manifest with a local prebuild.
 - **Not checked:** the Kotlin compiles only on EAS (this machine has no Android SDK), and nothing has run on a device (W39).
-- **iPhone:** waiting on Delight (W38).
+- **iPhone:** built as a Picture-in-Picture window (W38 decided: build it). See the next section.
 - **Build:** preview build c43ef065 **finished 2026-12-22**, so the Kotlin module compiles. APK: https://expo.dev/artifacts/eas/6rjaN2INNuar9Fi2ycTtCjor36TTfFkPjbp3ah8XV6c.apk (logs: https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/c43ef065-4751-451b-886b-00d34de4d5e9). It covers W32, W37 and W39.
+
+## 2026-12-22: floating prompter on iPhone (Picture in Picture)
+
+Delight: "Build it for iPhone too". `modules/prompt-overlay/ios`:
+- The script is drawn into video frames and shown in a Picture-in-Picture window.
+- The window's buttons: ▶/⏸, and skip, which jumps by seconds of reading.
+- Adds the `audio` background mode, which PiP needs. This carries an App Review risk (ADR 0007).
+- The JS side shows a message if the window doesn't open.
+- I compile-checked it with an EAS iOS simulator build. Nothing has run on an iPhone (W39; needs W3).
