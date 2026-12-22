@@ -1,7 +1,7 @@
 import { migrate } from '@/db';
 import { createTestDb } from '@/db/testing/nodeDb';
 
-import { DEFAULT_LAYOUTS, DEFAULT_READING } from '../model';
+import { DEFAULT_LAYOUTS, DEFAULT_READING, DEFAULT_RECORDER } from '../model';
 import { createSettingsRepository } from '../repository';
 
 jest.mock('expo-sqlite', () => ({}));
@@ -47,5 +47,30 @@ describe('settings repository', () => {
     });
     await repo.clearScriptOverrides('s1');
     expect(await repo.getScriptOverrides('s1')).toEqual({});
+  });
+
+  it('resets every setting to its default but keeps scripts, onboarding and caches', async () => {
+    const { db, repo } = await setup();
+    await repo.setReading({ ...DEFAULT_READING, speedWpm: 220, countdownSec: 10 });
+    await repo.setLayout('front', { ...DEFAULT_LAYOUTS.front, fontSize: 60 });
+    await repo.setLayout('promptOnly', { ...DEFAULT_LAYOUTS.promptOnly, mirror: true });
+    await repo.setRecorder({ ...DEFAULT_RECORDER, autoStopAtEnd: true, camera: 'back' });
+    await repo.setScriptOverrides('s1', { reading: { speedWpm: 90 } });
+    await repo.setAppPrefs({ onboarded: true, analyticsOptIn: true });
+    await repo.writeRaw('flags', { voicePromptOnly: true });
+    await db.run(
+      "INSERT INTO scripts (id, title, body, search_text, created_at, updated_at, word_count) VALUES ('s1', 'Keep', 'Me', 'keep me', 1, 1, 1)",
+    );
+
+    await repo.resetAll();
+
+    expect(await repo.getReading()).toEqual(DEFAULT_READING);
+    expect(await repo.getLayout('front')).toEqual(DEFAULT_LAYOUTS.front);
+    expect(await repo.getLayout('promptOnly')).toEqual(DEFAULT_LAYOUTS.promptOnly);
+    expect(await repo.getRecorder()).toEqual(DEFAULT_RECORDER);
+    expect(await repo.getScriptOverrides('s1')).toEqual({});
+    expect(await repo.getAppPrefs()).toEqual({ onboarded: true, analyticsOptIn: false });
+    expect(await repo.readRaw('flags')).toEqual({ voicePromptOnly: true });
+    expect(await db.all('SELECT id FROM scripts')).toEqual([{ id: 's1' }]);
   });
 });

@@ -50,7 +50,7 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 | W22 | **Voice go/no-go** on every test phone, plus the Option A check while recording (ADR 0003) | Stage 5 | `docs/qa/stage-5-voice.md`. Flags stay off until you decide. |
 | W23 | **Real readings for the replay harness**: Lab → Voice timeline, several speakers incl. Nigerian English | Stage 5 | Send the exported JSON files; I add them to `__fixtures__` and tune. |
 | W24 | **Decisions (Stage 5):** on-device only or allow cloud recognition with disclosure; voice languages at launch; a **legal check on patents** covering voice-tracked teleprompters before any public release | Stage 5 | Defaults: on-device only, English, flags off. |
-| W25 | **Decision: logo, app icon and app name** (the rest of the visual identity, i.e. colours, type, shapes and components, was **decided 2026-12-21** in the design brief; ADR 0005) | Stage 6 | Placeholders meanwhile; the splash background is already Studio indigo. When the icon arrives I'll also set up the iOS splash (`expo-splash-screen`). |
+| W25 | **Decision: app name** (logo and app icon **done 2026-12-22**: Delight's icon set is in `assets/`, with the splash on both platforms via `expo-splash-screen`. The rest of the visual identity was decided 2026-12-21, ADR 0005) | Stage 6 | The icon preview file is named "Cue". If that's the name, tell me and I'll set it (app name, permission texts, gallery album). The name is still `Teleprompter` until then. |
 | W26 | **Privacy policy URL** (`expo.extra.privacyPolicyUrl`): I'll draft the policy in Stage 7; you review and host it | Stage 6 | The Settings link is hidden while empty. |
 | W27 | **Run the Stage 6 checks**: VoiceOver/TalkBack on every screen, large text, dark mode, RTL scripts | Stage 6 | `docs/qa/stage-6-accessibility.md`. |
 | W28 | **EAS Update setup** after `eas init` (W2): run `eas update:configure` to add the updates URL (blocked for me by the deny rules, and it needs a login). The runtime policy (`fingerprint`) is already set | Stage 7 | `docs/release/release-process.md`. |
@@ -117,6 +117,8 @@ Stages 0–7 are done and merged locally to `main` (see assumption A1). All devi
 - **A43. Recorder speed pill** shows in Auto mode while ready and while recording. During a take it changes the speed but doesn't open the Display sheet, which is closed while recording.
 - **A44. "Add the sample script"** is no longer a library button. The sample comes from onboarding ("Try the sample script", which can be replayed from Settings).
 - **A45. "Done" in the review screen** is the ✕ in its header (label "Done"), so the four actions the brief lists stay at the bottom.
+- **A46. "Reset all settings"** (Settings, at the bottom, after a confirmation) resets reading, all layouts, recorder options and per-script overrides, and turns usage statistics off. It keeps scripts, recordings, onboarding state and the flags cache. It runs in one transaction.
+- **A47. Tab headers** show the large title on the same row as the ⋯ and don't collapse (Delight, 2026-12-22).
 - **A18. Paragraph blocks** are capped at 700 characters (split by sentence, then by space). This is a guess at a safe Text height; device checks will tell.
 
 ## Library versions (checked 2026-12-21)
@@ -555,3 +557,10 @@ Started 2026-12-21 from branch `design-refresh` (commit after `5e4b79a`): `npx e
 **Finished successfully 2026-12-22.** APK: https://expo.dev/artifacts/eas/SZOXu7MhtSX6r7c0ZK_dvLkdUsj5WjL8RDcR-Ix-xnM.apk
 
 It's a development client, so it needs `npx expo start` on the same network to load the JS. For a standalone phone build that includes the refresh and the W32 fixes, run `npx eas-cli build --profile preview --platform android`.
+
+## 2026-12-22: logo, tab headers, reset all settings
+
+- **Logo and icons:** Delight's icon set, with the splash via `expo-splash-screen` (an SDK module, added to show the logo on the launch screen). I checked the files: the logo sits inside Android's adaptive-icon safe zone, and the monochrome icon is a white silhouette. I also confirmed the generated Android resources with a local prebuild.
+- **Tab headers:** "Scripts", "Recordings" and "Settings" are on the same row as the ⋯ (A47).
+- **Reset all settings:** a button at the bottom of Settings, behind a confirmation (A46). Tested in the settings repository tests.
+- **Build:** `npx eas-cli build --profile preview --platform android` (status below).

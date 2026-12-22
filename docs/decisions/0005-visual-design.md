@@ -86,7 +86,7 @@ All in `src/ui`:
 - `Switch` (accent track).
 - `Slider`/`SliderRow` (UI-thread gesture, Barlow tabular value; fine −/+ only for speed).
 - `SettingsGroup`/`SettingsRow`, `ScriptCard`, `SearchField`, `Chip`, `BottomSheet`, `TabBar`, `Fab`, `Snackbar` (with Undo), `EmptyState`, `ActionList`.
-- Large titles that collapse into the header.
+- Tab headers: the large Barlow title sits on the same row as the screen's actions (⋯). Changed at Delight's request on 2026-12-22; it used to be a large title that collapsed into a small header when scrolled.
 
 The dev-only Lab → UI gallery shows them all in both themes at 100% and 200% text.
 
@@ -113,7 +113,7 @@ The dev-only Lab → UI gallery shows them all in both themes at 100% and 200% t
 
 ### Splash
 
-The Android splash and window background are Studio indigo, set through `plugins/withSplashBackground.js` and the top-level `backgroundColor`. On iOS the default splash stays until `expo-splash-screen` is configured together with the real icon (W25).
+**Updated 2026-12-22:** Delight supplied the logo. `expo-splash-screen` now draws the splash on both platforms: the logo (`assets/splash-icon.png`, 200 dp wide) on Studio indigo. It replaced the earlier `plugins/withSplashBackground.js`. The Android adaptive icon background is Studio indigo too. The icon preview is in `docs/design/icon-preview.png`.
 
 ### Thumbnails
 

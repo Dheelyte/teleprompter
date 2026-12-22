@@ -11,7 +11,7 @@ export { Fab } from './Fab';
 export { familyCovers, fontFor } from './fonts';
 export { Icon, loadIconFont, type IconName } from './Icon';
 export { IconButton } from './IconButton';
-export { LargeTitle, TabHeader, useLargeTitle } from './LargeTitle';
+export { TabHeader } from './LargeTitle';
 export { PressableScale } from './PressableScale';
 export { ScriptCard } from './ScriptCard';
 export { SearchField } from './SearchField';

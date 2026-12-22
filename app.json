@@ -20,7 +20,7 @@
     "android": {
       "package": "com.primerly.teleprompter",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#141933",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -124,9 +124,12 @@
         }
       ],
       [
-        "./plugins/withSplashBackground",
+        "expo-splash-screen",
         {
-          "color": "#141933"
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#141933"
         }
       ]
     ],
