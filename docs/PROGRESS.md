@@ -563,4 +563,4 @@ It's a development client, so it needs `npx expo start` on the same network to l
 - **Logo and icons:** Delight's icon set, with the splash via `expo-splash-screen` (an SDK module, added to show the logo on the launch screen). I checked the files: the logo sits inside Android's adaptive-icon safe zone, and the monochrome icon is a white silhouette. I also confirmed the generated Android resources with a local prebuild.
 - **Tab headers:** "Scripts", "Recordings" and "Settings" are on the same row as the ⋯ (A47).
 - **Reset all settings:** a button at the bottom of Settings, behind a confirmation (A46). Tested in the settings repository tests.
-- **Build:** `npx eas-cli build --profile preview --platform android` (status below).
+- **Build:** `npx eas-cli build --profile preview --platform android` **finished 2026-12-22**. APK: https://expo.dev/artifacts/eas/oyriQXjhLpRn_oBhIdQqi3927P2gwg6s4-l2qnAHbT4.apk (logs: https://expo.dev/accounts/dheelyte/projects/teleprompter/builds/74a69b41-3819-49fc-9902-866b8fc076a8). It's standalone, and also covers the W32 re-test and the W33 checks that don't need the Lab.
